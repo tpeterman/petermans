@@ -222,6 +222,7 @@
                     Unless a bonus letter is active (or a UFO is carrying a silver charge), UFOs prioritize chasing the <strong class="text-sky-300">blue capsule</strong> (<strong class="text-sky-300">2× priority</strong> over the <strong class="text-rose-300">red</strong> and <strong class="text-slate-200">silver</strong> capsules), steering around wormholes.
                 </li>
                 <li><strong class="text-white">Wormholes:</strong> Each round randomly spawns <strong class="text-white">1 wormhole</strong> outside the release zone. Any floating letter, UFO, or missile that enters it respawns at a random location on the screen outside the release zone with a bright spawn effect.</li>
+                <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can dislodge <strong class="text-white">1 docked letter</strong>—or up to <strong class="text-amber-300">2 docked letters</strong> for larger/faster asteroids (removing their points, resetting energy, and locking beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
                 <li><strong class="text-white">HUD &amp; Controls:</strong> Each player's compact top tile shows their first initial (hover for full name), score, enlarged wins (<strong>W</strong>—pulsing white for the current overall leader or tied leaders), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, use <strong>Scatter</strong> to launch all unlocked letters again, or <strong>Pause</strong> anytime.</li>
@@ -334,6 +335,8 @@
         const ripples = [];
         const ufoStuckTimers = {};
         const powerUps = [];
+        const asteroids = [];
+        let asteroidSpawnTimer = 16 + Math.random() * 12;
         let powerUpSpawnTimer = 0;
         let bluePowerUpSpawnTimer = 0;
         let silverPowerUpSpawnTimer = 0;
@@ -1268,6 +1271,8 @@
             beams.length = 0;
             missiles.length = 0;
             powerUps.length = 0;
+            asteroids.length = 0;
+            asteroidSpawnTimer = 14 + Math.random() * 14;
             for (const k of Object.keys(ufoStuckTimers)) delete ufoStuckTimers[k];
             powerUpSpawnTimer = 0;
             bluePowerUpSpawnTimer = 0;
@@ -2949,6 +2954,287 @@
                     missiles.splice(i, 1);
                     continue;
                 }
+
+                // Explode harmlessly if hitting an asteroid
+                if (asteroids.length > 0) {
+                    let hitRock = false;
+                    for (const a of asteroids) {
+                        if (Math.hypot(m.x - a.x, m.y - a.y) < a.radius + 5) {
+                            spawnParticles(m.x, m.y, '#fb923c', 12, 135);
+                            spawnParticles(m.x, m.y, '#94a3b8', 8, 110);
+                            spawnRipple(m.x, m.y, 40, '#94a3b8');
+                            hitRock = true;
+                            break;
+                        }
+                    }
+                    if (hitRock) {
+                        missiles.splice(i, 1);
+                        continue;
+                    }
+                }
+            }
+        }
+
+        function spawnAsteroid() {
+            const radius = 22 + Math.random() * 24; // 22..46 px
+            const speed = 100 + Math.random() * 165; // 100..265 px/s
+            const power = (radius / 34) * (speed / 170);
+            const maxDislodge = power >= 1.15 ? 2 : 1;
+            const side = Math.floor(Math.random() * 4); // 0=left, 1=right, 2=top, 3=bottom
+            const spawnMargin = radius + 60;
+            let x, y;
+            if (side === 0) {
+                x = -spawnMargin;
+                y = height * (0.08 + Math.random() * 0.84);
+            } else if (side === 1) {
+                x = width + spawnMargin;
+                y = height * (0.08 + Math.random() * 0.84);
+            } else if (side === 2) {
+                x = width * (0.08 + Math.random() * 0.84);
+                y = -spawnMargin;
+            } else {
+                x = width * (0.08 + Math.random() * 0.84);
+                y = height + spawnMargin;
+            }
+
+            // Aim randomly toward the opposite edge so asteroids sometimes miss the docks completely and sometimes cross them
+            let targetX, targetY;
+            if (side === 0) {
+                targetX = width + spawnMargin;
+                targetY = height * (0.08 + Math.random() * 0.84);
+            } else if (side === 1) {
+                targetX = -spawnMargin;
+                targetY = height * (0.08 + Math.random() * 0.84);
+            } else if (side === 2) {
+                targetX = width * (0.08 + Math.random() * 0.84);
+                targetY = height + spawnMargin;
+            } else {
+                targetX = width * (0.08 + Math.random() * 0.84);
+                targetY = -spawnMargin;
+            }
+            const dx = targetX - x;
+            const dy = targetY - y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const vx = (dx / dist) * speed;
+            const vy = (dy / dist) * speed;
+
+            // Build irregular rocky polygon vertices
+            const vertCount = 10 + Math.floor(Math.random() * 5);
+            const verts = [];
+            for (let i = 0; i < vertCount; i++) {
+                const a = (Math.PI * 2 * i) / vertCount;
+                const jitter = 0.78 + Math.random() * 0.34;
+                verts.push({ x: Math.cos(a) * radius * jitter, y: Math.sin(a) * radius * jitter });
+            }
+
+            // Subtle crater dots rotating with the rock
+            const craterCount = 3 + Math.floor(Math.random() * 3);
+            const craters = [];
+            for (let i = 0; i < craterCount; i++) {
+                const ca = Math.random() * Math.PI * 2;
+                const crDist = radius * (0.18 + Math.random() * 0.42);
+                craters.push({
+                    x: Math.cos(ca) * crDist,
+                    y: Math.sin(ca) * crDist,
+                    r: radius * (0.11 + Math.random() * 0.14)
+                });
+            }
+
+            asteroids.push({
+                x,
+                y,
+                vx,
+                vy,
+                radius,
+                speed,
+                power,
+                maxDislodge,
+                dislodgedCount: 0,
+                hitDockIndices: new Set(),
+                angle: Math.random() * Math.PI * 2,
+                omega: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 1.4),
+                verts,
+                craters
+            });
+        }
+
+        function updateAsteroids(dt) {
+            if (roundPhase === 'playing' && !gameOver && asteroids.length === 0) {
+                asteroidSpawnTimer -= dt;
+                if (asteroidSpawnTimer <= 0) {
+                    spawnAsteroid();
+                }
+            }
+
+            const pushFactor = 0.72;
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const a = asteroids[i];
+                a.x += a.vx * dt;
+                a.y += a.vy * dt;
+                a.angle += a.omega * dt;
+
+                // Disrupt flying letters
+                for (const l of letters) {
+                    if (l.docked || l.autoDockTargetIndex >= 0 || l.capturedBy !== null) continue;
+                    const dx = l.x - a.x;
+                    const dy = l.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const minDist = a.radius + l.radius;
+                    if (dist < minDist) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const overlap = minDist - dist;
+                        l.x += nx * overlap;
+                        l.y += ny * overlap;
+
+                        const rvx = l.vx - a.vx;
+                        const rvy = l.vy - a.vy;
+                        const relVn = rvx * nx + rvy * ny;
+                        if (relVn < 0) {
+                            l.vx -= 1.65 * relVn * nx;
+                            l.vy -= 1.65 * relVn * ny;
+                        }
+                        l.vx += a.vx * 0.35 * pushFactor + nx * 70 * Math.min(1.6, a.power);
+                        l.vy += a.vy * 0.35 * pushFactor + ny * 70 * Math.min(1.6, a.power);
+                        l.omega = (l.omega || 0) + (a.vx * ny - a.vy * nx) * 0.025;
+                        spawnParticles(a.x + nx * a.radius, a.y + ny * a.radius, '#cbd5e1', 5, 110);
+                    }
+                }
+
+                // Disrupt UFOs (releasing captured letters if unshielded)
+                for (const u of ufos) {
+                    const dx = u.x - a.x;
+                    const dy = u.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const minDist = a.radius + u.radius;
+                    if (dist < minDist) {
+                        if (u.capturedLetterId !== null && u.powerUpTimer <= 0) {
+                            releaseCapturedLetter(u, 1.0, false);
+                        }
+                        u.postReleaseTimer = 0;
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const overlap = minDist - dist;
+                        u.x += nx * overlap;
+                        u.y += ny * overlap;
+
+                        const shieldResist = u.powerUpTimer > 0 ? 0.65 : 1.0;
+                        const kick = Math.min(340, 145 * Math.max(0.75, a.power)) * shieldResist;
+                        u.vx = nx * kick + a.vx * 0.4 * shieldResist;
+                        u.vy = ny * kick + a.vy * 0.4 * shieldResist;
+                        spawnRipple(a.x + nx * a.radius, a.y + ny * a.radius, u.radius * 2.0, '#cbd5e1');
+                        spawnParticles(a.x + nx * a.radius, a.y + ny * a.radius, '#fdba74', 8, 130);
+                    }
+                }
+
+                // Bump or dislodge docked letters (up to maxDislodge: 1 for small/slow, max 2 for large/fast)
+                for (const d of docks) {
+                    if (!d.occupiedBy) continue;
+                    const dx = d.x - a.x;
+                    const dy = d.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const minDist = a.radius + d.radius;
+                    if (dist < minDist) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        if (a.hitDockIndices.has(d.index)) continue;
+                        a.hitDockIndices.add(d.index);
+
+                        if (roundPhase === 'playing' && !gameOver && a.dislodgedCount < a.maxDislodge) {
+                            const dockedLetter = d.occupiedBy;
+                            const prevOwner = dockedLetter.lastHitBy;
+                            if (prevOwner && scores[prevOwner] !== undefined) {
+                                const pts = dockedLetter.isBonus ? 3 : 1;
+                                scores[prevOwner] = Math.max(0, scores[prevOwner] - pts);
+                                updateScoreboard();
+                            }
+                            d.occupiedBy = null;
+                            a.dislodgedCount += 1;
+
+                            dockedLetter.docked = false;
+                            dockedLetter.dockIndex = -1;
+                            dockedLetter.dockCooldown = 1.6;
+                            dockedLetter.lastHitBy = null;
+                            dockedLetter.isBonus = false;
+                            dockedLetter.autoDockTargetIndex = -1;
+                            dockedLetter.capturedBy = null;
+                            dockedLetter.hitCount = 0;
+                            dockedLetter.hits = makeEmptyHits();
+                            dockedLetter.beamLockTimer = 1.0; // cannot be captured with a beam for 1s after being dislodged
+                            dockedLetter.beamLockOwner = null;
+
+                            const launchSpeed = Math.min(420, 260 + a.speed * 0.75);
+                            dockedLetter.vx = nx * launchSpeed + a.vx * 0.35;
+                            dockedLetter.vy = ny * launchSpeed + a.vy * 0.35;
+                            dockedLetter.omega = (Math.random() - 0.5) * 10;
+
+                            d.localVx = (d.localVx || 0) + nx * 130;
+                            d.localVy = (d.localVy || 0) + ny * 130;
+
+                            spawnRipple(d.x, d.y, d.radius * 3.0, '#fdba74');
+                            spawnRipple(d.x, d.y, d.radius * 2.1, '#cbd5e1');
+                            spawnParticles(d.x, d.y, '#cbd5e1', 18, 175);
+                            spawnParticles(d.x, d.y, '#fb923c', 10, 150);
+                        } else {
+                            // Already hit max dislodges (or round ended): heavily sway the dock without popping it loose
+                            nudgeDockRow(nx * 65 + a.vx * 0.2, ny * 65 + a.vy * 0.2, d);
+                            spawnParticles(d.x - nx * d.radius, d.y - ny * d.radius, '#94a3b8', 8, 110);
+                        }
+                    }
+                }
+
+                // Remove once cleanly off the opposite edge of the screen
+                const exitMargin = a.radius + 95;
+                if (
+                    a.x < -exitMargin ||
+                    a.x > width + exitMargin ||
+                    a.y < -exitMargin ||
+                    a.y > height + exitMargin
+                ) {
+                    asteroids.splice(i, 1);
+                    asteroidSpawnTimer = 18 + Math.random() * 16;
+                }
+            }
+        }
+
+        function drawAsteroids() {
+            for (const a of asteroids) {
+                ctx.save();
+                ctx.translate(a.x, a.y);
+                ctx.rotate(a.angle);
+
+                // Jagged rock silhouette (purely unpropelled tumbling boulder)
+                ctx.beginPath();
+                for (let i = 0; i < a.verts.length; i++) {
+                    const v = a.verts[i];
+                    if (i === 0) ctx.moveTo(v.x, v.y);
+                    else ctx.lineTo(v.x, v.y);
+                }
+                ctx.closePath();
+
+                const rockGrad = ctx.createRadialGradient(-a.radius * 0.3, -a.radius * 0.3, a.radius * 0.1, 0, 0, a.radius * 1.15);
+                rockGrad.addColorStop(0, '#64748b');
+                rockGrad.addColorStop(0.55, '#334155');
+                rockGrad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = rockGrad;
+                ctx.fill();
+
+                ctx.lineWidth = 1.8;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.stroke();
+
+                // Craters rotating with the asteroid
+                for (const c of a.craters) {
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+                    ctx.fill();
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                    ctx.stroke();
+                }
+
+                ctx.restore();
             }
         }
 
@@ -4396,6 +4682,7 @@
                 updateLetters(dt);
                 updateUFOs(dt);
                 updateMissiles(dt);
+                updateAsteroids(dt);
                 updatePowerUps(dt);
                 updateDockSway(dt);
             }
@@ -4403,6 +4690,7 @@
             drawDocks(paused ? 0 : dt);
             drawWormholes(paused ? 0 : dt);
             drawPowerUps();
+            drawAsteroids();
             drawBeams(paused ? 0 : dt);
             drawActiveCaptureBeams();
             drawMissiles();
