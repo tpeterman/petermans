@@ -160,7 +160,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.0.0
+                v1.1.2
             </p>
         </div>
     </div>
@@ -222,7 +222,7 @@
                     Unless a bonus letter is active (or a UFO is carrying a silver charge), UFOs prioritize chasing the <strong class="text-sky-300">blue capsule</strong> (<strong class="text-sky-300">2× priority</strong> over the <strong class="text-rose-300">red</strong> and <strong class="text-slate-200">silver</strong> capsules), steering around wormholes.
                 </li>
                 <li><strong class="text-white">Wormholes:</strong> Each round randomly spawns <strong class="text-white">1 wormhole</strong> outside the release zone. Any floating letter, UFO, or missile that enters it respawns at a random location on the screen outside the release zone with a bright spawn effect.</li>
-                <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can dislodge <strong class="text-white">1 docked letter</strong>—or up to <strong class="text-amber-300">2 docked letters</strong> for larger/faster asteroids (removing their points, resetting energy, and locking beams for <span class="text-amber-300">1 second</span>).</li>
+                <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
                 <li><strong class="text-white">HUD &amp; Controls:</strong> Each player's compact top tile shows their first initial (hover for full name), score, enlarged wins (<strong>W</strong>—pulsing white for the current overall leader or tied leaders), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, use <strong>Scatter</strong> to launch all unlocked letters again, or <strong>Pause</strong> anytime.</li>
@@ -336,7 +336,7 @@
         const ufoStuckTimers = {};
         const powerUps = [];
         const asteroids = [];
-        let asteroidSpawnTimer = 16 + Math.random() * 12;
+        let asteroidSpawnTimer = 9 + Math.random() * 9;
         let powerUpSpawnTimer = 0;
         let bluePowerUpSpawnTimer = 0;
         let silverPowerUpSpawnTimer = 0;
@@ -1272,7 +1272,7 @@
             missiles.length = 0;
             powerUps.length = 0;
             asteroids.length = 0;
-            asteroidSpawnTimer = 14 + Math.random() * 14;
+            asteroidSpawnTimer = 9 + Math.random() * 9;
             for (const k of Object.keys(ufoStuckTimers)) delete ufoStuckTimers[k];
             powerUpSpawnTimer = 0;
             bluePowerUpSpawnTimer = 0;
@@ -2979,7 +2979,7 @@
             const radius = 22 + Math.random() * 24; // 22..46 px
             const speed = 100 + Math.random() * 165; // 100..265 px/s
             const power = (radius / 34) * (speed / 170);
-            const maxDislodge = power >= 1.15 ? 2 : 1;
+            const maxDislodge = power >= 1.3 ? 2 : (power >= 0.78 ? 1 : 0);
             const side = Math.floor(Math.random() * 4); // 0=left, 1=right, 2=top, 3=bottom
             const spawnMargin = radius + 60;
             let x, y;
@@ -3176,9 +3176,20 @@
                             spawnParticles(d.x, d.y, '#cbd5e1', 18, 175);
                             spawnParticles(d.x, d.y, '#fb923c', 10, 150);
                         } else {
-                            // Already hit max dislodges (or round ended): heavily sway the dock without popping it loose
+                            // Light/slow asteroid or already hit max dislodges: bounce off the docked letter and continue on
+                            const overlap = minDist - dist;
+                            a.x -= nx * overlap;
+                            a.y -= ny * overlap;
+                            const dot = a.vx * nx + a.vy * ny;
+                            if (dot > 0) {
+                                a.vx -= 1.8 * dot * nx;
+                                a.vy -= 1.8 * dot * ny;
+                                a.speed = Math.hypot(a.vx, a.vy) || a.speed;
+                                a.omega += (a.vx * ny - a.vy * nx) * 0.01;
+                            }
                             nudgeDockRow(nx * 65 + a.vx * 0.2, ny * 65 + a.vy * 0.2, d);
-                            spawnParticles(d.x - nx * d.radius, d.y - ny * d.radius, '#94a3b8', 8, 110);
+                            spawnRipple(d.x - nx * d.radius, d.y - ny * d.radius, d.radius * 1.6, '#94a3b8');
+                            spawnParticles(d.x - nx * d.radius, d.y - ny * d.radius, '#cbd5e1', 9, 120);
                         }
                     }
                 }
@@ -3192,7 +3203,7 @@
                     a.y > height + exitMargin
                 ) {
                     asteroids.splice(i, 1);
-                    asteroidSpawnTimer = 18 + Math.random() * 16;
+                    asteroidSpawnTimer = 11 + Math.random() * 11;
                 }
             }
         }
