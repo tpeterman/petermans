@@ -89,27 +89,28 @@
     <!-- Full-screen game canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Top Scoreboard HUD & Tennis Match Tally Strip -->
-    <div id="hudTop" class="fixed top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 max-w-[96vw] pointer-events-none">
+    <!-- Top Scoreboard HUD -->
+    <div id="hudTop" class="fixed top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[96vw] pointer-events-none">
         <div id="scoreboard" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl glass shadow-2xl pointer-events-auto"></div>
-        <div id="tennisStrip" class="flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full glass shadow-lg text-[10px] sm:text-[11px] font-orbitron pointer-events-auto border border-cyan-400/25">
-            <span id="tennisPhaseBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold tracking-wider">SET 1</span>
-            <div id="setTallyEl" class="flex items-center gap-1"></div>
-            <span class="hidden sm:inline text-slate-400 tracking-wider text-[9px]">BEST OF 5 • FIRST TO 3</span>
-        </div>
     </div>
 
-    <!-- Bottom-left Controls -->
-    <div class="fixed bottom-4 left-4 z-20 flex items-center gap-2 sm:gap-3">
-        <button id="pauseBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-slate-100 hover:bg-slate-800/80 cursor-pointer">
-            Pause
-        </button>
-        <button id="rulesBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-cyan-200 border-cyan-400/30 hover:bg-cyan-950/60 cursor-pointer">
-            Rules
-        </button>
-        <button id="scatterBtn" class="hidden ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-amber-200 border-amber-400/30 hover:bg-amber-950/60 cursor-pointer">
-            Scatter
-        </button>
+    <!-- Bottom Controls & Sets Scoreline Bar -->
+    <div class="fixed bottom-4 left-4 right-4 z-20 flex flex-wrap items-end justify-between gap-2 sm:gap-3 pointer-events-none">
+        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+            <button id="pauseBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-slate-100 hover:bg-slate-800/80 cursor-pointer">
+                Pause
+            </button>
+            <button id="rulesBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-cyan-200 border-cyan-400/30 hover:bg-cyan-950/60 cursor-pointer">
+                Rules
+            </button>
+            <button id="scatterBtn" class="hidden ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-amber-200 border-amber-400/30 hover:bg-amber-950/60 cursor-pointer">
+                Scatter
+            </button>
+        </div>
+        <div id="bottomSetsBar" class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl glass border border-cyan-400/25 shadow-xl font-orbitron max-w-full">
+            <span id="tennisPhaseBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold tracking-wider text-[10px] whitespace-nowrap">SET 1</span>
+            <div id="bottomSetsLine" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
     </div>
 
     <!-- Winner Banner (Round End) -->
@@ -198,7 +199,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.8
+                v1.1.12
             </p>
         </div>
     </div>
@@ -244,11 +245,11 @@
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Matches use <strong class="text-amber-300">Tennis scoring (Best of 5 Sets)</strong>.</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Matches use <strong class="text-amber-300">Tennis scoring</strong> (first to <strong class="text-white">6 games</strong> per set with a <strong class="text-white">6–6</strong> tiebreak; first to <strong class="text-white">3 sets</strong>, max <strong class="text-white">5 sets</strong>).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the game/round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
                 <li><strong class="text-white">Championship (Tennis Scoring):</strong> Each round counts as <strong class="text-white">1 Game (G)</strong>. If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, a sudden-death <strong class="text-amber-300">!</strong> letter is added to the word (e.g., <strong class="text-white font-orbitron">PETERMANS!</strong>), and the tied players keep playing right away to break the tie (adding another <strong class="text-amber-300">!</strong> if it ties again). The first player to reach <strong class="text-white">6 games</strong> leading by <strong class="text-white">2</strong> takes the <strong class="text-white">Set (S)</strong> (e.g., <strong class="text-white">6–4</strong> or <strong class="text-white">7–5</strong>); if 2 or more players tie at <strong class="text-amber-300">6–6</strong>, the set enters a sudden-death <strong class="text-amber-300">SET TIEBREAK</strong> among the tied leaders until one solo winner claims the set (<strong class="text-white">7–6</strong>). First to <strong class="text-amber-300">3 sets</strong> wins the championship (max <strong class="text-white">5 sets</strong>). If 5 sets finish with no player at 3 sets, a solo set leader wins outright; if 2 or more players are tied for the most sets, a sudden-death <strong class="text-amber-300">SUPER TIEBREAK</strong> among the tied leaders decides the Champion! The match offers a manual restart and automatically restarts after <strong class="text-white">1 minute</strong>.</li>
-                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong class="text-white">3 UFO lengths</strong> from the docks), fly steadily in the same direction for at least <strong class="text-white">0.3 seconds</strong> to line up a straight shot, release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if anything collides with an unshielded UFO—another UFO, flying letter, rocket-boosted letter, missile, or occupied dock—or if the UFO is stunned or enters a wormhole), the letter immediately releases in the direction the UFO was moving. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by collisions. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
+                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong class="text-white">3 UFO lengths</strong> from the docks), fly steadily in the same direction for at least <strong class="text-white">0.3 seconds</strong> to line up a straight shot, release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if anything collides with an unshielded UFO—another UFO, flying letter, rocket-boosted letter, missile, asteroid, or occupied dock—or if the UFO is stunned or enters a wormhole), the letter immediately releases in the direction the UFO was moving. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by collisions. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
                 <li><strong class="text-white">Letter Energy:</strong> Floating letters can be hit <strong class="text-rose-300">10 times</strong> before exploding and respawning from a random wormhole with reset energy.</li>
                 <li><strong class="text-white">Guided Missiles:</strong> UFOs occasionally fire color-matched homing guided missiles at rival UFOs within a <strong class="text-white">120° arc from the top of the dome</strong> (launching from the dome). Missiles fly <strong class="text-white">faster than any UFO</strong> (even powered up) for up to <span class="text-white">2 seconds</span> (exploding harmlessly if they miss or hit a docked letter, while passing through undocked letters). After <strong class="text-rose-300">3 hits</strong>, the target UFO is stunned for <span class="text-amber-300">5 seconds</span> (keeping its player color while flickering with dizzy stars and electric sparks).</li>
                 <li><strong class="text-white">Power-Ups:</strong> Three glowing pulsing capsules appear outside the release zone with a bright beacon flare and shockwaves (waiting at least <span class="text-amber-300">7 seconds</span> at the start of each round), respawning independently every <span class="text-amber-300">7 seconds</span> after their previous effect ends:
@@ -263,7 +264,7 @@
                 <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
-                <li><strong class="text-white">HUD &amp; Controls:</strong> Each player's compact top tile shows their first initial (hover for full name), current round points, games won in the current set (<strong>G</strong>), sets won (<strong>S</strong>—pulsing white for the match leader or tied leaders), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Below the tiles, the live match strip tracks the current set, <strong>DEUCE</strong> / <strong>TIEBREAK</strong> / <strong>SUPER TIEBREAK</strong> status, and all five set pills (hover a finished set pill for the scoreline). Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, use <strong>Scatter</strong> to launch all unlocked letters again, or <strong>Pause</strong> anytime.</li>
+                <li><strong class="text-white">HUD &amp; Controls:</strong> Each player's compact top tile shows their first initial (hover for full name), current round points, games won in the current set (<strong>G</strong>), sets won (<strong>S</strong>—pulsing white for the match leader or tied leaders), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. At the bottom of the screen, the live sets scoreline bar displays the current set/tiebreak status (<strong>SET</strong>, <strong>DEUCE</strong>, <strong>TIEBREAK !</strong>, <strong>SET TIEBREAK</strong>, <strong>SUPER TIEBREAK</strong>, or <strong>FINAL</strong>) and each set's color-coded game scores across all five sets (<strong>S1–S5</strong>, with the winning score underlined, <strong>★</strong> for tiebreak wins, and hover details). Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
             </ul>
             <button id="gotItRulesBtn" class="ufo-btn mt-6 w-full py-3 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-semibold hover:bg-cyan-500/30 cursor-pointer">
                 Got it!
@@ -292,7 +293,7 @@
 
         const scoreboardEl = document.getElementById('scoreboard');
         const tennisPhaseBadgeEl = document.getElementById('tennisPhaseBadge');
-        const setTallyEl = document.getElementById('setTallyEl');
+        const bottomSetsLineEl = document.getElementById('bottomSetsLine');
         const startModal = document.getElementById('startModal');
         const playerListEl = document.getElementById('playerList');
         const playerCountLabel = document.getElementById('playerCountLabel');
@@ -1460,60 +1461,97 @@
         }
 
         function renderTennisStrip() {
-            if (!tennisPhaseBadgeEl || !setTallyEl) return;
             const currentSetNum = Math.min(MAX_SETS, setHistory.length + 1);
             const activeIds = UFO_DEFS.map((d) => d.id);
-            const badgeBase = 'px-2 py-0.5 rounded-full font-bold tracking-wider border transition-colors whitespace-nowrap';
+            const badgeBase = 'px-2 py-0.5 rounded-full font-bold tracking-wider border transition-colors whitespace-nowrap text-[10px]';
 
-            if (overtimeActive) {
-                const contenders = overtimeIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                const bangs = (roundWord.match(/!+$/) || ['!'])[0];
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/80 tennis-badge-pulse`;
-                tennisPhaseBadgeEl.textContent = contenders ? `TIEBREAK ${bangs} · ${contenders}` : `TIEBREAK ${bangs}`;
-            } else if (superTiebreak) {
-                const contenders = superTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/70 tennis-badge-pulse`;
-                tennisPhaseBadgeEl.textContent = contenders ? `SUPER TIEBREAK · ${contenders}` : 'SUPER TIEBREAK';
-            } else if (setTiebreak) {
-                const contenders = setTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-rose-500/25 text-rose-200 border-rose-300/70 tennis-badge-pulse`;
-                tennisPhaseBadgeEl.textContent = contenders ? `SET ${currentSetNum} TIEBREAK · ${contenders}` : `SET ${currentSetNum} TIEBREAK`;
-            } else if (deuceActive) {
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/20 text-amber-200 border-amber-400/60 tennis-badge-pulse`;
-                tennisPhaseBadgeEl.textContent = `SET ${currentSetNum} · DEUCE`;
-            } else if (gameOver) {
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-emerald-500/20 text-emerald-200 border-emerald-400/50`;
-                tennisPhaseBadgeEl.textContent = 'FINAL';
-            } else {
-                tennisPhaseBadgeEl.className = `${badgeBase} bg-cyan-500/20 text-cyan-200 border-cyan-400/40`;
-                tennisPhaseBadgeEl.textContent = `SET ${currentSetNum}`;
+            if (tennisPhaseBadgeEl) {
+                if (overtimeActive) {
+                    const contenders = overtimeIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
+                    const bangs = (roundWord.match(/!+$/) || ['!'])[0];
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/80 tennis-badge-pulse`;
+                    tennisPhaseBadgeEl.textContent = contenders ? `TIEBREAK ${bangs} · ${contenders}` : `TIEBREAK ${bangs}`;
+                } else if (superTiebreak) {
+                    const contenders = superTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/70 tennis-badge-pulse`;
+                    tennisPhaseBadgeEl.textContent = contenders ? `SUPER TIEBREAK · ${contenders}` : 'SUPER TIEBREAK';
+                } else if (setTiebreak) {
+                    const contenders = setTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-rose-500/25 text-rose-200 border-rose-300/70 tennis-badge-pulse`;
+                    tennisPhaseBadgeEl.textContent = contenders ? `SET ${currentSetNum} TIEBREAK · ${contenders}` : `SET ${currentSetNum} TIEBREAK`;
+                } else if (deuceActive) {
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/20 text-amber-200 border-amber-400/60 tennis-badge-pulse`;
+                    tennisPhaseBadgeEl.textContent = `SET ${currentSetNum} · DEUCE`;
+                } else if (gameOver) {
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-emerald-500/20 text-emerald-200 border-emerald-400/50`;
+                    tennisPhaseBadgeEl.textContent = 'FINAL';
+                } else {
+                    tennisPhaseBadgeEl.className = `${badgeBase} bg-cyan-500/20 text-cyan-200 border-cyan-400/40`;
+                    tennisPhaseBadgeEl.textContent = `SET ${currentSetNum}`;
+                }
             }
 
-            setTallyEl.innerHTML = '';
-            for (let i = 0; i < MAX_SETS; i++) {
-                const entry = setHistory[i];
-                const pill = document.createElement('span');
-                pill.className = 'px-1.5 py-0.5 rounded-md border text-[9px] sm:text-[10px] font-bold leading-none flex items-center gap-0.5 whitespace-nowrap';
-                if (entry) {
-                    const def = UFO_DEFS.find((d) => d.id === entry.winnerId);
-                    const rgb = def ? def.rgb : '226,232,240';
-                    const color = def ? def.color : '#f1f5f9';
-                    const init = getPlayerInitial(entry.winnerId);
-                    pill.style.background = `rgba(${rgb}, 0.24)`;
-                    pill.style.borderColor = `rgba(${rgb}, 0.65)`;
-                    pill.style.color = color;
-                    pill.textContent = `${i + 1}:${init}${entry.wasTiebreak ? '★' : ''}`;
-                    pill.title = `Set ${entry.setNum}: ${UFO_NAMES[entry.winnerId] || entry.winnerId}${entry.wasTiebreak ? ' (Tiebreak)' : ''} — ${entry.scoreline}`;
-                } else if (!gameOver && i === setHistory.length) {
-                    pill.classList.add('border-cyan-400/60', 'bg-cyan-500/15', 'text-cyan-100');
-                    pill.textContent = `S${i + 1}`;
-                    pill.title = `Set ${i + 1} in progress (${formatCompactGamesScore(activeIds)})`;
-                } else {
-                    pill.classList.add('border-slate-700/70', 'bg-slate-900/40', 'text-slate-500');
-                    pill.textContent = `S${i + 1}`;
-                    pill.title = `Set ${i + 1}`;
+            if (bottomSetsLineEl) {
+                bottomSetsLineEl.innerHTML = '';
+                const buildScoreNumbers = (scoresMap, winnerId = null) => {
+                    const wrap = document.createElement('span');
+                    wrap.className = 'inline-flex items-center gap-0.5 text-[10px] sm:text-[11px] leading-none';
+                    UFO_DEFS.forEach((def, idx) => {
+                        if (idx > 0) {
+                            const sep = document.createElement('span');
+                            sep.className = 'text-slate-600 font-normal';
+                            sep.textContent = '-';
+                            wrap.appendChild(sep);
+                        }
+                        const num = document.createElement('span');
+                        const val = scoresMap && scoresMap[def.id] !== undefined ? scoresMap[def.id] : 0;
+                        const isWin = winnerId && def.id === winnerId;
+                        num.textContent = String(val);
+                        num.style.color = def.color;
+                        num.className = isWin ? 'font-black underline underline-offset-2' : 'font-semibold opacity-85';
+                        num.title = `${def.name}: ${val}`;
+                        wrap.appendChild(num);
+                    });
+                    return wrap;
+                };
+
+                for (let i = 0; i < MAX_SETS; i++) {
+                    const entry = setHistory[i];
+                    const card = document.createElement('div');
+                    card.className = 'flex items-center gap-1.5 px-2 py-1 rounded-xl border text-[10px] leading-none whitespace-nowrap';
+                    if (entry) {
+                        const def = UFO_DEFS.find((d) => d.id === entry.winnerId);
+                        const rgb = def ? def.rgb : '226,232,240';
+                        const color = def ? def.color : '#f1f5f9';
+                        card.style.background = `rgba(${rgb}, 0.16)`;
+                        card.style.borderColor = `rgba(${rgb}, 0.55)`;
+                        card.title = `Set ${entry.setNum}: ${UFO_NAMES[entry.winnerId] || entry.winnerId}${entry.wasTiebreak ? ' (Tiebreak)' : ''} — ${entry.scoreline}`;
+
+                        const lbl = document.createElement('span');
+                        lbl.className = 'font-bold text-slate-300';
+                        lbl.textContent = `S${entry.setNum}`;
+                        const winTag = document.createElement('span');
+                        winTag.className = 'font-extrabold';
+                        winTag.style.color = color;
+                        winTag.textContent = `${getPlayerInitial(entry.winnerId)}${entry.wasTiebreak ? '★' : ''}`;
+                        const nums = buildScoreNumbers(entry.gamesSnapshot || {}, entry.winnerId);
+                        card.append(lbl, winTag, nums);
+                    } else if (!gameOver && i === setHistory.length) {
+                        card.classList.add('border-cyan-400/55', 'bg-cyan-500/12');
+                        card.title = `Set ${i + 1} in progress — ${formatCompactGamesScore(activeIds)}`;
+
+                        const lbl = document.createElement('span');
+                        lbl.className = 'font-bold text-cyan-200';
+                        lbl.textContent = `S${i + 1}`;
+                        const nums = buildScoreNumbers(games, null);
+                        card.append(lbl, nums);
+                    } else {
+                        card.classList.add('border-slate-700/60', 'bg-slate-900/35', 'text-slate-500');
+                        card.title = `Set ${i + 1}`;
+                        card.textContent = `S${i + 1}`;
+                    }
+                    bottomSetsLineEl.appendChild(card);
                 }
-                setTallyEl.appendChild(pill);
             }
         }
 
@@ -2186,11 +2224,14 @@
             if (wasSetTiebreak || wonByTwo) {
                 const completedSetNum = setHistory.length + 1;
                 const scoreline = formatCompactGamesScore(ids);
+                const gamesSnapshot = {};
+                for (const id of ids) gamesSnapshot[id] = games[id] || 0;
                 setHistory.push({
                     setNum: completedSetNum,
                     winnerId: wId,
                     wasTiebreak: wasSetTiebreak,
-                    scoreline
+                    scoreline,
+                    gamesSnapshot
                 });
                 sets[wId] = (sets[wId] || 0) + 1;
                 for (const id of ids) games[id] = 0;
