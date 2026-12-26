@@ -82,7 +82,7 @@
         <button id="rulesBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-cyan-200 border-cyan-400/30 hover:bg-cyan-950/60 cursor-pointer">
             Rules
         </button>
-        <button id="scatterBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-amber-200 border-amber-400/30 hover:bg-amber-950/60 cursor-pointer">
+        <button id="scatterBtn" class="hidden ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-amber-200 border-amber-400/30 hover:bg-amber-950/60 cursor-pointer">
             Scatter
         </button>
     </div>
@@ -139,9 +139,9 @@
             <div class="mb-4 px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700/60">
                 <div class="flex items-center justify-between mb-1.5">
                     <label for="gameSpeedInput" class="text-xs sm:text-sm text-slate-200 font-semibold">Game speed:</label>
-                    <span id="gameSpeedLabel" class="text-xs sm:text-sm font-orbitron font-bold text-cyan-300">0.92×</span>
+                    <span id="gameSpeedLabel" class="text-xs sm:text-sm font-orbitron font-bold text-cyan-300">1.00×</span>
                 </div>
-                <input id="gameSpeedInput" type="range" min="0.5" max="1.5" step="0.02" value="0.92"
+                <input id="gameSpeedInput" type="range" min="0.5" max="1.5" step="0.02" value="1.00"
                     class="w-full accent-cyan-400 cursor-pointer" />
             </div>
             <p class="text-xs text-slate-300 mb-3">Pilots ready for launch (<span id="playerCountLabel">4</span>/8):</p>
@@ -203,7 +203,7 @@
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong> and <strong class="text-cyan-300">Circle</strong>, choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">0.92×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong> and <strong class="text-cyan-300">Circle</strong>, choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
                 <li><strong class="text-white">Championship:</strong> The game stops when one UFO reaches <strong id="rulesWinTarget" class="text-amber-300">10 total wins</strong> (unless there is a tie at the top), with an option to restart (or it automatically restarts after <strong class="text-white">1 minute</strong>).</li>
@@ -273,7 +273,8 @@
         let DOCK_LAYOUT = 'row'; // 'row' | 'circle'
         let WIN_TARGET = 10;
         let USE_BEAMS = true;
-        let GAME_SPEED = 0.92; // global speed multiplier across physics, movement, and effects
+        const BASE_GAME_SPEED = 0.92; // baseline pace calibrated so 1.00× matches the previous 0.92× feel
+        let GAME_SPEED = 1.0; // user-adjustable speed multiplier relative to BASE_GAME_SPEED
         const MAX_PLAYERS = 8;
         const PLAYER_PALETTE = [
             { color: '#22d3ee', glow: 'rgba(34,211,238,0.65)', rgb: '34,211,238' },
@@ -556,7 +557,7 @@
 
         function applyGameSpeed(rawVal) {
             const parsed = parseFloat(rawVal);
-            const clamped = Number.isFinite(parsed) ? Math.max(0.5, Math.min(1.5, parsed)) : 0.92;
+            const clamped = Number.isFinite(parsed) ? Math.max(0.5, Math.min(1.5, parsed)) : 1.0;
             GAME_SPEED = clamped;
             if (gameSpeedLabel) gameSpeedLabel.textContent = `${clamped.toFixed(2)}×`;
             return clamped;
@@ -4358,7 +4359,7 @@
         let lastTime = 0;
         function animate(timestamp) {
             const rawDt = lastTime ? Math.min(0.05, Math.max(0, (timestamp - lastTime) / 1000)) : 0.016;
-            const dt = rawDt * GAME_SPEED;
+            const dt = rawDt * BASE_GAME_SPEED * GAME_SPEED;
             lastTime = timestamp;
 
             ctx.clearRect(0, 0, width, height);
