@@ -123,15 +123,23 @@
                 <span class="text-xs sm:text-sm text-slate-200 font-semibold">Dock layout:</span>
                 <div class="flex rounded-lg bg-slate-950/70 p-0.5 border border-slate-700/60">
                     <button id="layoutRowBtn" type="button" data-layout="row"
-                        class="px-3 py-1 rounded-md text-xs font-orbitron font-bold transition-colors cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/50">
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
                         Row
                     </button>
                     <button id="layoutCircleBtn" type="button" data-layout="circle"
-                        class="px-3 py-1 rounded-md text-xs font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
                         Circle
                     </button>
-                    <button id="layoutAltBtn" type="button" data-layout="alternate"
-                        class="px-3 py-1 rounded-md text-xs font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                    <button id="layoutTriBtn" type="button" data-layout="triangle" title="Triangle"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        Tri
+                    </button>
+                    <button id="layoutWaveBtn" type="button" data-layout="wavy" title="Wavy"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        Wave
+                    </button>
+                    <button id="layoutAltBtn" type="button" data-layout="alternate" title="Alternate all layouts"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/50">
                         Alt
                     </button>
                 </div>
@@ -164,7 +172,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.3
+                v1.1.5
             </p>
         </div>
     </div>
@@ -210,7 +218,7 @@
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, and <strong class="text-cyan-300">Alt</strong> (alternating each round), choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
                 <li><strong class="text-white">Championship:</strong> The game stops when one UFO reaches <strong id="rulesWinTarget" class="text-amber-300">10 total wins</strong> (unless there is a tie at the top), with an option to restart (or it automatically restarts after <strong class="text-white">1 minute</strong>).</li>
@@ -271,6 +279,8 @@
         const gameSpeedLabel = document.getElementById('gameSpeedLabel');
         const layoutRowBtn = document.getElementById('layoutRowBtn');
         const layoutCircleBtn = document.getElementById('layoutCircleBtn');
+        const layoutTriBtn = document.getElementById('layoutTriBtn');
+        const layoutWaveBtn = document.getElementById('layoutWaveBtn');
         const layoutAltBtn = document.getElementById('layoutAltBtn');
         const rulesWordEl = document.getElementById('rulesWord');
         const rulesWinTargetEl = document.getElementById('rulesWinTarget');
@@ -279,8 +289,9 @@
 
         // Constants & Game State
         let WORD = 'PETERMANS';
-        let DOCK_LAYOUT_MODE = 'row'; // 'row' | 'circle' | 'alternate'
-        let DOCK_LAYOUT = 'row'; // active round layout: 'row' | 'circle'
+        const DOCK_LAYOUT_CYCLE = ['row', 'circle', 'triangle', 'wavy'];
+        let DOCK_LAYOUT_MODE = 'alternate'; // 'row' | 'circle' | 'triangle' | 'wavy' | 'alternate'
+        let DOCK_LAYOUT = 'row'; // active round layout: 'row' | 'circle' | 'triangle' | 'wavy'
         let roundNumber = 0;
         let WIN_TARGET = 10;
         let USE_BEAMS = true;
@@ -581,8 +592,9 @@
         });
 
         function setDockLayout(nextMode) {
-            DOCK_LAYOUT_MODE = nextMode === 'circle' ? 'circle' : (nextMode === 'alternate' ? 'alternate' : 'row');
-            DOCK_LAYOUT = DOCK_LAYOUT_MODE === 'circle' ? 'circle' : 'row';
+            const validModes = ['row', 'circle', 'triangle', 'wavy', 'alternate'];
+            DOCK_LAYOUT_MODE = validModes.includes(nextMode) ? nextMode : 'row';
+            DOCK_LAYOUT = DOCK_LAYOUT_MODE === 'alternate' ? DOCK_LAYOUT_CYCLE[0] : DOCK_LAYOUT_MODE;
             const activeCls = ['bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50'];
             const inactiveCls = ['text-slate-400', 'border-transparent', 'hover:text-slate-200'];
             const updateBtn = (btn, active) => {
@@ -592,6 +604,8 @@
             };
             updateBtn(layoutRowBtn, DOCK_LAYOUT_MODE === 'row');
             updateBtn(layoutCircleBtn, DOCK_LAYOUT_MODE === 'circle');
+            updateBtn(layoutTriBtn, DOCK_LAYOUT_MODE === 'triangle');
+            updateBtn(layoutWaveBtn, DOCK_LAYOUT_MODE === 'wavy');
             updateBtn(layoutAltBtn, DOCK_LAYOUT_MODE === 'alternate');
             docks.length = 0;
             updateDockLayout();
@@ -601,6 +615,8 @@
 
         layoutRowBtn.addEventListener('click', () => setDockLayout('row'));
         layoutCircleBtn.addEventListener('click', () => setDockLayout('circle'));
+        layoutTriBtn.addEventListener('click', () => setDockLayout('triangle'));
+        layoutWaveBtn.addEventListener('click', () => setDockLayout('wavy'));
         layoutAltBtn.addEventListener('click', () => setDockLayout('alternate'));
 
         useBeamsToggle.addEventListener('change', () => {
@@ -691,12 +707,27 @@
             }
         }
 
+        function isClosedDockLayout() {
+            return DOCK_LAYOUT === 'circle' || DOCK_LAYOUT === 'triangle';
+        }
+
+        function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq < 0.0001) return Math.hypot(px - x1, py - y1);
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+            return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
         function getReleaseZoneParams() {
             const ufoR = ufos.length > 0 ? ufos[0].radius : Math.max(18, Math.min(24, Math.min(width, height) * 0.032));
             const dockR = docks.length > 0 ? docks[0].radius : 28;
+            const cx = width / 2;
+            const cy = height / 2;
+            const clearance = dockR + ufoR * 7; // 3 UFO lengths of open space between UFO and dock edge
+
             if (DOCK_LAYOUT === 'circle') {
-                const cx = width / 2;
-                const cy = height / 2;
                 const ringR = docks.length > 0 ? (docks[0].ringR || Math.hypot(docks[0].baseX - cx, docks[0].baseY - cy)) : 110;
                 return {
                     mode: 'circle',
@@ -705,23 +736,67 @@
                     ringR,
                     leftX: cx,
                     rightX: cx,
-                    pillR: ringR + dockR + ufoR * 7 // 3 UFO lengths outside the outer edge of the dock ring
+                    pillR: ringR + clearance
+                };
+            }
+            if (DOCK_LAYOUT === 'triangle' && docks.length > 0) {
+                const verts = docks[0].triVerts || [];
+                const topY = verts.length ? Math.min(...verts.map((v) => v.y)) : cy - 100;
+                const botY = verts.length ? Math.max(...verts.map((v) => v.y)) : cy + 100;
+                return {
+                    mode: 'triangle',
+                    cx,
+                    cy,
+                    topY,
+                    botY,
+                    triVerts: verts,
+                    leftX: cx,
+                    rightX: cx,
+                    pillR: clearance
+                };
+            }
+            if (DOCK_LAYOUT === 'wavy' && docks.length > 0) {
+                const topY = Math.min(...docks.map((d) => d.baseY));
+                return {
+                    mode: 'wavy',
+                    cx: (docks[0].baseX + docks[docks.length - 1].baseX) / 2,
+                    cy,
+                    topY,
+                    leftX: docks[0].baseX,
+                    rightX: docks[docks.length - 1].baseX,
+                    pillR: clearance
                 };
             }
             return {
                 mode: 'row',
-                cx: docks.length > 0 ? (docks[0].baseX + docks[docks.length - 1].baseX) / 2 : width / 2,
-                cy: docks.length > 0 ? docks[0].baseY : height / 2,
+                cx: docks.length > 0 ? (docks[0].baseX + docks[docks.length - 1].baseX) / 2 : cx,
+                cy: docks.length > 0 ? docks[0].baseY : cy,
                 ringR: 0,
-                leftX: docks.length > 0 ? docks[0].baseX : width / 2,
-                rightX: docks.length > 0 ? docks[docks.length - 1].baseX : width / 2,
-                pillR: dockR + ufoR * 7 // 3 UFO lengths of open space between UFO and dock edge
+                leftX: docks.length > 0 ? docks[0].baseX : cx,
+                rightX: docks.length > 0 ? docks[docks.length - 1].baseX : cx,
+                pillR: clearance
             };
         }
 
         function distToReleaseZoneCenter(px, py, rz = getReleaseZoneParams()) {
             if (rz.mode === 'circle') {
                 return Math.hypot(px - rz.cx, py - rz.cy);
+            }
+            if (rz.mode === 'triangle' && rz.triVerts && rz.triVerts.length === 3) {
+                const [v0, v1, v2] = rz.triVerts;
+                return Math.min(
+                    pointToSegmentDist(px, py, v0.x, v0.y, v1.x, v1.y),
+                    pointToSegmentDist(px, py, v1.x, v1.y, v2.x, v2.y),
+                    pointToSegmentDist(px, py, v2.x, v2.y, v0.x, v0.y)
+                );
+            }
+            if (rz.mode === 'wavy' && docks.length > 0) {
+                let minD = Infinity;
+                for (let i = 0; i < docks.length - 1; i++) {
+                    minD = Math.min(minD, pointToSegmentDist(px, py, docks[i].baseX, docks[i].baseY, docks[i + 1].baseX, docks[i + 1].baseY));
+                }
+                if (docks.length === 1) minD = Math.hypot(px - docks[0].baseX, py - docks[0].baseY);
+                return minD;
             }
             const clampedX = Math.max(rz.leftX, Math.min(rz.rightX, px));
             return Math.hypot(px - clampedX, py - rz.cy);
@@ -931,7 +1006,7 @@
             }
 
             // If a swaying docked letter touches its docked neighbor, transfer a gentle bump so it sways too
-            const pairCount = (DOCK_LAYOUT === 'circle' && docks.length > 2) ? docks.length : Math.max(0, docks.length - 1);
+            const pairCount = (isClosedDockLayout() && docks.length > 2) ? docks.length : Math.max(0, docks.length - 1);
             for (let i = 0; i < pairCount; i++) {
                 const a = docks[i];
                 const b = docks[(i + 1) % docks.length];
@@ -982,6 +1057,7 @@
             const positions = [];
             let dockR = 28;
             let ringR = 0;
+            let triVerts = null;
 
             if (DOCK_LAYOUT === 'circle') {
                 const minDim = Math.min(width, height);
@@ -996,6 +1072,51 @@
                     positions.push({
                         x: centerX + Math.cos(angle) * ringR,
                         y: centerY + Math.sin(angle) * ringR
+                    });
+                }
+            } else if (DOCK_LAYOUT === 'triangle') {
+                const minDim = Math.min(width, height);
+                const baseDockR = Math.max(18, Math.min(30, Math.floor(minDim * 0.036)));
+                // Perimeter of equilateral triangle inscribed in radius R is 3 * sqrt(3) * R ≈ 5.196 * R
+                // Allow extra clearance around the 60° corners so chord distance between neighbors stays >= 2 * dockR
+                const maxTriR = Math.max(baseDockR * 3.0, minDim * 0.26);
+                const perimFactor = 3 * Math.sqrt(3);
+                const neededDockR = Math.floor(((maxTriR * perimFactor) / (count * 1.25) - 6) / 2);
+                dockR = Math.max(15, Math.min(baseDockR, neededDockR));
+                const minTriR = ((dockR * 2 + 10) * count * 1.18) / perimFactor;
+                const triR = Math.max(minTriR, Math.min(maxTriR, minTriR * 1.1));
+                // Center the triangle visually (slight downward shift since centroid sits lower than bbox midpoint)
+                const triCy = centerY + triR * 0.14;
+                triVerts = [
+                    { x: centerX, y: triCy - triR },
+                    { x: centerX + triR * Math.cos(Math.PI / 6), y: triCy + triR * Math.sin(Math.PI / 6) },
+                    { x: centerX - triR * Math.cos(Math.PI / 6), y: triCy + triR * Math.sin(Math.PI / 6) }
+                ];
+                const sideLen = Math.hypot(triVerts[1].x - triVerts[0].x, triVerts[1].y - triVerts[0].y);
+                const perim = sideLen * 3;
+                for (let i = 0; i < count; i++) {
+                    const s = (perim * i) / count;
+                    const sideIdx = Math.min(2, Math.floor(s / sideLen));
+                    const localT = (s - sideIdx * sideLen) / sideLen;
+                    const vA = triVerts[sideIdx];
+                    const vB = triVerts[(sideIdx + 1) % 3];
+                    positions.push({
+                        x: vA.x + (vB.x - vA.x) * localT,
+                        y: vA.y + (vB.y - vA.y) * localT
+                    });
+                }
+            } else if (DOCK_LAYOUT === 'wavy') {
+                const maxDockW = Math.min(62, Math.max(32, Math.floor((width * 0.84) / count) - 8));
+                const gap = Math.max(6, Math.min(14, Math.floor(maxDockW * 0.18)));
+                const totalW = count * maxDockW + (count - 1) * gap;
+                const startX = (width - totalW) / 2 + maxDockW / 2;
+                const waveAmp = Math.min(54, Math.max(24, height * 0.068));
+                dockR = maxDockW / 2;
+                for (let i = 0; i < count; i++) {
+                    const t = count === 1 ? 0.5 : i / (count - 1);
+                    positions.push({
+                        x: startX + i * (maxDockW + gap),
+                        y: centerY + Math.sin(t * Math.PI * 2 * 1.25) * waveAmp
                     });
                 }
             } else {
@@ -1020,6 +1141,7 @@
                         baseX: bx,
                         baseY: by,
                         ringR,
+                        triVerts,
                         localX: 0,
                         localY: 0,
                         localVx: 0,
@@ -1036,6 +1158,7 @@
                     docks[i].baseX = positions[i].x;
                     docks[i].baseY = positions[i].y;
                     docks[i].ringR = ringR;
+                    docks[i].triVerts = triVerts;
                     docks[i].x = docks[i].baseX + (docks[i].localX || 0);
                     docks[i].y = docks[i].baseY + (docks[i].localY || 0);
                     docks[i].radius = dockR;
@@ -1278,7 +1401,7 @@
         function resetRound() {
             roundNumber += 1;
             if (DOCK_LAYOUT_MODE === 'alternate') {
-                DOCK_LAYOUT = roundNumber % 2 === 1 ? 'row' : 'circle';
+                DOCK_LAYOUT = DOCK_LAYOUT_CYCLE[(roundNumber - 1) % DOCK_LAYOUT_CYCLE.length];
             } else {
                 DOCK_LAYOUT = DOCK_LAYOUT_MODE;
             }
@@ -1914,8 +2037,8 @@
                 const clearDist = u.radius + d.radius + 8;
                 if (dist >= clearDist) continue;
 
-                if (DOCK_LAYOUT === 'circle') {
-                    // Push radially outward away from the circular dock ring so the UFO stays clear of neighbors
+                if (isClosedDockLayout()) {
+                    // Push radially outward away from the closed dock layout (circle / triangle) so the UFO stays clear of neighbors
                     const rx = u.x - width / 2;
                     const ry = u.y - height / 2;
                     const rLen = Math.hypot(rx, ry);
@@ -2179,7 +2302,7 @@
                             const rz = getReleaseZoneParams();
                             let outX = 0;
                             let outY = sideY;
-                            if (rz.mode === 'circle') {
+                            if (rz.mode === 'circle' || rz.mode === 'triangle') {
                                 const ex = u.x - rz.cx;
                                 const ey = u.y - rz.cy;
                                 const eDist = Math.hypot(ex, ey);
@@ -2218,8 +2341,8 @@
                         const padX = u.radius + heldLetter.radius + 26;
                         let stageX = dock.x;
                         let stageY;
-                        if (DOCK_LAYOUT === 'circle') {
-                            // Stage directly outside the dock along its radial spoke from the center of the ring
+                        if (isClosedDockLayout()) {
+                            // Stage directly outside the dock along its radial spoke from the center of the ring/triangle
                             const rdx = dock.x - width / 2;
                             const rdy = dock.y - height / 2;
                             const rLen = Math.hypot(rdx, rdy) || 1;
@@ -3670,10 +3793,24 @@
                 const lastDock = docks[docks.length - 1];
                 const rz = getReleaseZoneParams();
                 const isCircle = rz.mode === 'circle';
-                const rowCx = isCircle ? rz.cx : (firstDock.baseX + lastDock.baseX) / 2;
-                const rowCy = isCircle ? rz.cy : firstDock.baseY;
-                const rowHalfW = isCircle ? (rz.ringR + firstDock.radius) : ((lastDock.baseX - firstDock.baseX) / 2 + firstDock.radius);
-                const rowHalfH = isCircle ? (rz.ringR + firstDock.radius) : firstDock.radius;
+                const isTriangle = rz.mode === 'triangle';
+                const isWavy = rz.mode === 'wavy';
+                const isClosed = isCircle || isTriangle;
+                const rowCx = isClosed ? rz.cx : (firstDock.baseX + lastDock.baseX) / 2;
+                const rowCy = isClosed ? rz.cy : firstDock.baseY;
+                const triH = isTriangle && rz.triVerts && rz.triVerts.length === 3
+                    ? (rz.botY - rz.topY) / 2 + firstDock.radius
+                    : firstDock.radius;
+                const rowHalfW = isCircle
+                    ? (rz.ringR + firstDock.radius)
+                    : isTriangle
+                        ? triH * 1.15
+                        : ((lastDock.baseX - firstDock.baseX) / 2 + firstDock.radius);
+                const rowHalfH = isCircle
+                    ? (rz.ringR + firstDock.radius)
+                    : isTriangle
+                        ? triH
+                        : (isWavy ? (firstDock.radius + Math.min(54, Math.max(24, height * 0.068))) : firstDock.radius);
 
                 // Advance inward-wave animation faster as gravity increases
                 gravityPhase += dt * (0.28 + gLevel * 0.72);
@@ -3685,9 +3822,9 @@
 
                 ctx.save();
 
-                // Soft gravity well aura behind the dock row or ring
-                const auraRx = rowHalfW + 36 + gLevel * (isCircle ? 80 : 95);
-                const auraRy = rowHalfH + 34 + gLevel * (isCircle ? 80 : 78);
+                // Soft gravity well aura behind the dock layout
+                const auraRx = rowHalfW + 36 + gLevel * (isClosed ? 80 : 95);
+                const auraRy = rowHalfH + 34 + gLevel * (isClosed ? 80 : 78);
                 const pulse = 0.5 + 0.5 * Math.sin(gravityPhase * Math.PI * 2);
                 ctx.save();
                 ctx.translate(rowCx, rowCy);
@@ -3702,17 +3839,64 @@
                 ctx.fill();
                 ctx.restore();
 
-                // Dashed release-zone boundary (exact 3-UFO-length minimum release distance around the dock row or ring)
+                // Dashed release-zone boundary (exact 3-UFO-length minimum release distance around the dock layout)
                 if (USE_BEAMS) {
                     const pillR = rz.pillR;
                     const anyHolding = ufos.some((u) => u.capturedLetterId !== null);
                     const strokeAlpha = anyHolding ? 0.38 : 0.19;
                     const labelAlpha = anyHolding ? 0.68 : 0.36;
+                    let labelY = Math.max(16, rowCy - pillR - 6);
 
                     ctx.save();
                     ctx.beginPath();
                     if (isCircle) {
                         ctx.arc(rz.cx, rz.cy, pillR, 0, Math.PI * 2);
+                    } else if (isTriangle && rz.triVerts && rz.triVerts.length === 3) {
+                        // Exact rounded-triangle envelope around the 3 triangle edges (counter-clockwise outward normals)
+                        const verts = rz.triVerts;
+                        const edgeAngles = verts.map((vA, idx) => {
+                            const vB = verts[(idx + 1) % 3];
+                            // Outward normal for clockwise screen-space triangle (dx, dy) is (dy, -dx)
+                            return Math.atan2(-(vB.x - vA.x), vB.y - vA.y);
+                        });
+                        for (let idx = 0; idx < 3; idx++) {
+                            const prevA = edgeAngles[(idx + 2) % 3];
+                            const nextA = edgeAngles[idx];
+                            ctx.arc(verts[idx].x, verts[idx].y, pillR, prevA, nextA, false);
+                        }
+                        ctx.closePath();
+                        labelY = Math.max(16, rz.topY - pillR - 6);
+                    } else if (isWavy && docks.length >= 2) {
+                        // Smooth offset contour hugging the exact sine-wave dock ribbon
+                        const wavePts = docks.map((d) => ({ x: d.baseX, y: d.baseY }));
+                        const getNorm = (idx) => {
+                            const pA = wavePts[Math.max(0, idx - 1)];
+                            const pB = wavePts[Math.min(wavePts.length - 1, idx + 1)];
+                            const tdx = pB.x - pA.x;
+                            const tdy = pB.y - pA.y;
+                            const tLen = Math.hypot(tdx, tdy) || 1;
+                            return { nx: tdy / tLen, ny: -tdx / tLen }; // upward normal for left->right curve
+                        };
+                        const topPts = wavePts.map((p, idx) => {
+                            const n = getNorm(idx);
+                            return { x: p.x + n.nx * pillR, y: p.y + n.ny * pillR };
+                        });
+                        const botPts = wavePts.map((p, idx) => {
+                            const n = getNorm(idx);
+                            return { x: p.x - n.nx * pillR, y: p.y - n.ny * pillR };
+                        });
+                        const rightN = getNorm(wavePts.length - 1);
+                        const leftN = getNorm(0);
+                        const rightEnd = wavePts[wavePts.length - 1];
+                        const leftEnd = wavePts[0];
+
+                        ctx.moveTo(topPts[0].x, topPts[0].y);
+                        for (let idx = 1; idx < topPts.length; idx++) ctx.lineTo(topPts[idx].x, topPts[idx].y);
+                        ctx.arc(rightEnd.x, rightEnd.y, pillR, Math.atan2(rightN.ny, rightN.nx), Math.atan2(-rightN.ny, -rightN.nx), false);
+                        for (let idx = botPts.length - 1; idx >= 0; idx--) ctx.lineTo(botPts[idx].x, botPts[idx].y);
+                        ctx.arc(leftEnd.x, leftEnd.y, pillR, Math.atan2(-leftN.ny, -leftN.nx), Math.atan2(leftN.ny, leftN.nx), false);
+                        ctx.closePath();
+                        labelY = Math.max(16, rz.topY - pillR - 6);
                     } else {
                         ctx.arc(firstDock.baseX, rowCy, pillR, Math.PI / 2, (Math.PI * 3) / 2);
                         ctx.arc(lastDock.baseX, rowCy, pillR, -Math.PI / 2, Math.PI / 2);
@@ -3725,7 +3909,6 @@
                     ctx.setLineDash([]);
 
                     // Subtle label centered along the top boundary edge (kept inside the canvas)
-                    const labelY = Math.max(16, rowCy - pillR - 6);
                     ctx.font = '700 9px Orbitron, sans-serif';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'bottom';
