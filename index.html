@@ -130,6 +130,10 @@
                         class="px-3 py-1 rounded-md text-xs font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
                         Circle
                     </button>
+                    <button id="layoutAltBtn" type="button" data-layout="alternate"
+                        class="px-3 py-1 rounded-md text-xs font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        Alt
+                    </button>
                 </div>
             </div>
             <label class="flex items-center gap-2.5 mb-3 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/60 cursor-pointer select-none hover:border-cyan-400/50 transition-colors">
@@ -160,7 +164,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.2
+                v1.1.3
             </p>
         </div>
     </div>
@@ -206,7 +210,7 @@
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong> and <strong class="text-cyan-300">Circle</strong>, choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, and <strong class="text-cyan-300">Alt</strong> (alternating each round), choose how many <strong class="text-amber-300">wins</strong> take the championship (<strong class="text-white">1–99</strong>, default <strong class="text-white">10</strong>), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
                 <li><strong class="text-white">Championship:</strong> The game stops when one UFO reaches <strong id="rulesWinTarget" class="text-amber-300">10 total wins</strong> (unless there is a tie at the top), with an option to restart (or it automatically restarts after <strong class="text-white">1 minute</strong>).</li>
@@ -267,6 +271,7 @@
         const gameSpeedLabel = document.getElementById('gameSpeedLabel');
         const layoutRowBtn = document.getElementById('layoutRowBtn');
         const layoutCircleBtn = document.getElementById('layoutCircleBtn');
+        const layoutAltBtn = document.getElementById('layoutAltBtn');
         const rulesWordEl = document.getElementById('rulesWord');
         const rulesWinTargetEl = document.getElementById('rulesWinTarget');
         const champSubTextEl = document.getElementById('champSubText');
@@ -274,7 +279,9 @@
 
         // Constants & Game State
         let WORD = 'PETERMANS';
-        let DOCK_LAYOUT = 'row'; // 'row' | 'circle'
+        let DOCK_LAYOUT_MODE = 'row'; // 'row' | 'circle' | 'alternate'
+        let DOCK_LAYOUT = 'row'; // active round layout: 'row' | 'circle'
+        let roundNumber = 0;
         let WIN_TARGET = 10;
         let USE_BEAMS = true;
         const BASE_GAME_SPEED = 0.92; // baseline pace calibrated so 1.00× matches the previous 0.92× feel
@@ -573,8 +580,9 @@
             applyGameSpeed(gameSpeedInput.value);
         });
 
-        function setDockLayout(nextLayout) {
-            DOCK_LAYOUT = nextLayout === 'circle' ? 'circle' : 'row';
+        function setDockLayout(nextMode) {
+            DOCK_LAYOUT_MODE = nextMode === 'circle' ? 'circle' : (nextMode === 'alternate' ? 'alternate' : 'row');
+            DOCK_LAYOUT = DOCK_LAYOUT_MODE === 'circle' ? 'circle' : 'row';
             const activeCls = ['bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50'];
             const inactiveCls = ['text-slate-400', 'border-transparent', 'hover:text-slate-200'];
             const updateBtn = (btn, active) => {
@@ -582,8 +590,9 @@
                 btn.classList.remove(...activeCls, ...inactiveCls);
                 btn.classList.add(...(active ? activeCls : inactiveCls));
             };
-            updateBtn(layoutRowBtn, DOCK_LAYOUT === 'row');
-            updateBtn(layoutCircleBtn, DOCK_LAYOUT === 'circle');
+            updateBtn(layoutRowBtn, DOCK_LAYOUT_MODE === 'row');
+            updateBtn(layoutCircleBtn, DOCK_LAYOUT_MODE === 'circle');
+            updateBtn(layoutAltBtn, DOCK_LAYOUT_MODE === 'alternate');
             docks.length = 0;
             updateDockLayout();
             initWormholes();
@@ -592,6 +601,7 @@
 
         layoutRowBtn.addEventListener('click', () => setDockLayout('row'));
         layoutCircleBtn.addEventListener('click', () => setDockLayout('circle'));
+        layoutAltBtn.addEventListener('click', () => setDockLayout('alternate'));
 
         useBeamsToggle.addEventListener('change', () => {
             USE_BEAMS = useBeamsToggle.checked;
@@ -611,6 +621,7 @@
             USE_BEAMS = useBeamsToggle.checked;
             gameStarted = true;
             paused = false;
+            roundNumber = 0;
             pauseBtn.textContent = 'Pause';
             startModal.classList.add('hidden');
             resetRound();
@@ -1265,6 +1276,12 @@
         }
 
         function resetRound() {
+            roundNumber += 1;
+            if (DOCK_LAYOUT_MODE === 'alternate') {
+                DOCK_LAYOUT = roundNumber % 2 === 1 ? 'row' : 'circle';
+            } else {
+                DOCK_LAYOUT = DOCK_LAYOUT_MODE;
+            }
             roundPhase = 'playing';
             roundElapsedTime = 0;
             winnerBanner.classList.add('hidden');
@@ -1285,6 +1302,8 @@
             }
             for (const def of UFO_DEFS) scores[def.id] = 0;
             updateScoreboard();
+            docks.length = 0;
+            updateDockLayout();
             initWormholes();
             initLetters();
             initUFOs();
@@ -1293,6 +1312,7 @@
         function restartGame() {
             gameOver = false;
             paused = false;
+            roundNumber = 0;
             champAutoRestartTimer = 0;
             lastAutoRestartSec = -1;
             pauseBtn.textContent = 'Pause';
