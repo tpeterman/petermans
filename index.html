@@ -89,12 +89,12 @@
     <!-- Full-screen game canvas -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Top Scoreboard HUD -->
-    <div id="hudTop" class="fixed top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center max-w-[96vw] pointer-events-none">
-        <div id="scoreboard" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl glass shadow-2xl pointer-events-auto"></div>
+    <!-- Top Full-Width-Capable Centered Scoreboard HUD -->
+    <div id="hudTop" class="fixed top-3 inset-x-3 z-20 flex justify-center pointer-events-none">
+        <div id="scoreboard" class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 py-2 rounded-2xl glass shadow-2xl pointer-events-auto max-w-full"></div>
     </div>
 
-    <!-- Bottom Controls & Sets Scoreline Bar -->
+    <!-- Bottom Controls & Best-of-7 Series Tracker -->
     <div class="fixed bottom-4 left-4 right-4 z-20 flex flex-wrap items-end justify-between gap-2 sm:gap-3 pointer-events-none">
         <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
             <button id="pauseBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-slate-100 hover:bg-slate-800/80 cursor-pointer">
@@ -107,9 +107,9 @@
                 Scatter
             </button>
         </div>
-        <div id="bottomSetsBar" class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl glass border border-cyan-400/25 shadow-xl font-orbitron max-w-full">
-            <span id="tennisPhaseBadge" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold tracking-wider text-[10px] whitespace-nowrap">SET 1</span>
-            <div id="bottomSetsLine" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="bottomSeriesBar" class="hidden pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl glass border border-cyan-400/25 shadow-xl font-orbitron max-w-full">
+            <span id="seriesPhaseBadge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold tracking-wider text-xs sm:text-sm whitespace-nowrap">ROUND 1 OF 7</span>
+            <div id="bottomSeriesLine" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
     </div>
 
@@ -141,8 +141,8 @@
                 </div>
                 <div class="w-36 shrink-0">
                     <span class="block text-xs text-slate-300 mb-1.5 whitespace-nowrap">Match format:</span>
-                    <div title="Best of 5 sets, first to 3 sets wins" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/70 border border-cyan-400/35 text-cyan-200 text-[11px] font-orbitron font-bold text-center whitespace-nowrap">
-                        Best of 5 Sets
+                    <div title="Best of 7 rounds — first to 4 wins takes the championship" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/70 border border-cyan-400/35 text-cyan-200 text-[11px] font-orbitron font-bold text-center whitespace-nowrap">
+                        Best of 7
                     </div>
                 </div>
             </div>
@@ -199,12 +199,12 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.12
+                v1.1.17
             </p>
         </div>
     </div>
 
-    <!-- Championship Game Over Modal (Tennis Match: Best of 5 Sets) -->
+    <!-- Championship Game Over Modal (Best of 7) -->
     <div id="gameOverModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass max-w-md w-full p-8 rounded-3xl border border-amber-400/50 shadow-[0_0_60px_rgba(251,191,36,0.35)] text-center">
             <p class="text-xs uppercase tracking-[0.3em] text-amber-300 font-bold mb-2">Championship Complete</p>
@@ -212,7 +212,7 @@
                 Todd is the Champion!
             </h2>
             <p id="champSubText" class="text-slate-300 text-sm mb-6">
-                Won the match — Best of 5 sets.
+                Won the Best-of-7 championship!
             </p>
             <button id="restartBtn" class="ufo-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-orbitron font-bold text-base shadow-lg cursor-pointer">
                 Restart Game
@@ -239,16 +239,16 @@
                     <li><strong class="text-white">Goal:</strong> Race to dock all letters of the word—last UFO to capture (or nudge) a letter before it docks gets <strong class="text-emerald-300">1 pt</strong> (<strong class="text-amber-300">3 pts</strong> for rainbow bonus letters).</li>
                     <li><strong class="text-white">Capture &amp; Release:</strong> UFOs grab letters with tractor beams (up to <strong class="text-white">7s</strong>), line up a straight shot outside the dashed <strong class="text-white">RELEASE ZONE</strong>, and release so inertia glides them into the nearest matching dock.</li>
                     <li><strong class="text-white">Action:</strong> Homing missiles stun rivals (<strong class="text-rose-300">3 hits = 5s</strong>); grab <strong class="text-rose-300">red</strong> (shield), <strong class="text-sky-300">blue</strong> (auto-dock rocket), and <strong class="text-slate-200">silver</strong> (knock out leader's docked letter) capsules to gain an edge.</li>
-                    <li><strong class="text-white">Winning:</strong> Tennis-style match—each round is a <strong class="text-white">Game (G)</strong>, first to <strong class="text-white">6 games</strong> (win by 2, tiebreak at <strong class="text-amber-300">6–6</strong>) wins a <strong class="text-white">Set (S)</strong>, and first to <strong class="text-white">3 sets</strong> (max <strong class="text-white">5 sets</strong>) wins the championship! Game ties drop non-tied players, add an <strong class="text-amber-300">!</strong> letter to the word, and let the tied players keep racing!</li>
+                    <li><strong class="text-white">Winning:</strong> <strong class="text-white">Best of 7</strong> rounds wins a <strong class="text-amber-300">Championship (C)</strong> (first to <strong class="text-white">4 wins</strong>, max <strong class="text-white">7 rounds</strong>). Round ties drop non-tied players, add an <strong class="text-amber-300">!</strong> letter to the word, and let the tied players keep racing!</li>
                 </ul>
             </div>
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Matches use <strong class="text-amber-300">Tennis scoring</strong> (first to <strong class="text-white">6 games</strong> per set with a <strong class="text-white">6–6</strong> tiebreak; first to <strong class="text-white">3 sets</strong>, max <strong class="text-white">5 sets</strong>).</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Championships are <strong class="text-amber-300">Best of 7</strong> (first to <strong class="text-white">4 wins</strong>).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
-                <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the game/round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
-                <li><strong class="text-white">Championship (Tennis Scoring):</strong> Each round counts as <strong class="text-white">1 Game (G)</strong>. If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, a sudden-death <strong class="text-amber-300">!</strong> letter is added to the word (e.g., <strong class="text-white font-orbitron">PETERMANS!</strong>), and the tied players keep playing right away to break the tie (adding another <strong class="text-amber-300">!</strong> if it ties again). The first player to reach <strong class="text-white">6 games</strong> leading by <strong class="text-white">2</strong> takes the <strong class="text-white">Set (S)</strong> (e.g., <strong class="text-white">6–4</strong> or <strong class="text-white">7–5</strong>); if 2 or more players tie at <strong class="text-amber-300">6–6</strong>, the set enters a sudden-death <strong class="text-amber-300">SET TIEBREAK</strong> among the tied leaders until one solo winner claims the set (<strong class="text-white">7–6</strong>). First to <strong class="text-amber-300">3 sets</strong> wins the championship (max <strong class="text-white">5 sets</strong>). If 5 sets finish with no player at 3 sets, a solo set leader wins outright; if 2 or more players are tied for the most sets, a sudden-death <strong class="text-amber-300">SUPER TIEBREAK</strong> among the tied leaders decides the Champion! The match offers a manual restart and automatically restarts after <strong class="text-white">1 minute</strong>.</li>
+                <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
+                <li><strong class="text-white">Championship (Best of 7):</strong> Each Championship is <strong class="text-white">Best of 7 rounds</strong>—first player to reach <strong class="text-amber-300">4 wins (W)</strong> takes the Championship! If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, a sudden-death <strong class="text-amber-300">!</strong> letter is added to the word (e.g., <strong class="text-white font-orbitron">PETERMANS!</strong>), and the tied players keep playing right away to break the tie (adding another <strong class="text-amber-300">!</strong> if it ties again). If all <strong class="text-white">7 rounds</strong> finish with no player at 4 wins, a solo leader wins outright; if 2 or more players are tied for the most wins, a sudden-death <strong class="text-amber-300">CHAMPIONSHIP TIEBREAK</strong> round among the tied leaders decides the Champion. Running <strong class="text-white">Championship totals (C)</strong> are tracked per player across restarts (and the game automatically restarts a new Championship after <strong class="text-white">1 minute</strong>).</li>
                 <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong class="text-white">3 UFO lengths</strong> from the docks), fly steadily in the same direction for at least <strong class="text-white">0.3 seconds</strong> to line up a straight shot, release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if anything collides with an unshielded UFO—another UFO, flying letter, rocket-boosted letter, missile, asteroid, or occupied dock—or if the UFO is stunned or enters a wormhole), the letter immediately releases in the direction the UFO was moving. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by collisions. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
                 <li><strong class="text-white">Letter Energy:</strong> Floating letters can be hit <strong class="text-rose-300">10 times</strong> before exploding and respawning from a random wormhole with reset energy.</li>
                 <li><strong class="text-white">Guided Missiles:</strong> UFOs occasionally fire color-matched homing guided missiles at rival UFOs within a <strong class="text-white">120° arc from the top of the dome</strong> (launching from the dome). Missiles fly <strong class="text-white">faster than any UFO</strong> (even powered up) for up to <span class="text-white">2 seconds</span> (exploding harmlessly if they miss or hit a docked letter, while passing through undocked letters). After <strong class="text-rose-300">3 hits</strong>, the target UFO is stunned for <span class="text-amber-300">5 seconds</span> (keeping its player color while flickering with dizzy stars and electric sparks).</li>
@@ -264,7 +264,7 @@
                 <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
-                <li><strong class="text-white">HUD &amp; Controls:</strong> Each player's compact top tile shows their first initial (hover for full name), current round points, games won in the current set (<strong>G</strong>), sets won (<strong>S</strong>—pulsing white for the match leader or tied leaders), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. At the bottom of the screen, the live sets scoreline bar displays the current set/tiebreak status (<strong>SET</strong>, <strong>DEUCE</strong>, <strong>TIEBREAK !</strong>, <strong>SET TIEBREAK</strong>, <strong>SUPER TIEBREAK</strong>, or <strong>FINAL</strong>) and each set's color-coded game scores across all five sets (<strong>S1–S5</strong>, with the winning score underlined, <strong>★</strong> for tiebreak wins, and hover details). Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
+                <li><strong class="text-white">HUD &amp; Controls:</strong> The centered top scoreboard can use the full screen width (wrapping only when needed). Each player's tile shows their first initial (hover for full name), current round points, series wins (<strong>W</strong>—pulsing white for the current leader or tied leaders), total Championships won (<strong>C</strong>—kept across restarts), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
             </ul>
             <button id="gotItRulesBtn" class="ufo-btn mt-6 w-full py-3 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-semibold hover:bg-cyan-500/30 cursor-pointer">
                 Got it!
@@ -292,8 +292,8 @@
         const restartBtn = document.getElementById('restartBtn');
 
         const scoreboardEl = document.getElementById('scoreboard');
-        const tennisPhaseBadgeEl = document.getElementById('tennisPhaseBadge');
-        const bottomSetsLineEl = document.getElementById('bottomSetsLine');
+        const seriesPhaseBadgeEl = document.getElementById('seriesPhaseBadge');
+        const bottomSeriesLineEl = document.getElementById('bottomSeriesLine');
         const startModal = document.getElementById('startModal');
         const playerListEl = document.getElementById('playerList');
         const playerCountLabel = document.getElementById('playerCountLabel');
@@ -321,9 +321,8 @@
         let DOCK_LAYOUT_MODE = 'alternate'; // 'row' | 'circle' | 'triangle' | 'wavy' | 'alternate'
         let DOCK_LAYOUT = 'row'; // active round layout: 'row' | 'circle' | 'triangle' | 'wavy'
         let roundNumber = 0;
-        const GAMES_TO_WIN_SET = 6;
-        const SETS_TO_WIN = 3;
-        const MAX_SETS = 5;
+        const WINS_TO_WIN_CHAMP = 4;
+        const MAX_SERIES_ROUNDS = 7;
         let USE_BEAMS = true;
         const BASE_GAME_SPEED = 0.92; // baseline pace calibrated so 1.00× matches the previous 0.92× feel
         let GAME_SPEED = 1.0; // user-adjustable speed multiplier relative to BASE_GAME_SPEED
@@ -364,18 +363,15 @@
         let lastAutoRestartSec = -1;
 
         const scores = { T: 0, C: 0, L: 0, Z: 0 };
-        const games = { T: 0, C: 0, L: 0, Z: 0 };
-        const sets = { T: 0, C: 0, L: 0, Z: 0 };
-        const setHistory = []; // [{ setNum, winnerId, wasTiebreak, scoreline }]
+        const wins = { T: 0, C: 0, L: 0, Z: 0 };
+        const championships = { T: 0, C: 0, L: 0, Z: 0 };
+        const seriesHistory = []; // [{ roundNum, winnerId, scoreline }]
         let roundWord = WORD;
-        let deuceActive = false;
         let overtimeActive = false;
         let overtimeIds = [];
         let pendingTieWinners = [];
-        let setTiebreak = false;
-        let setTiebreakIds = [];
-        let superTiebreak = false;
-        let superTiebreakIds = [];
+        let champTiebreak = false;
+        let champTiebreakIds = [];
 
         function makeEmptyHits() {
             const h = {};
@@ -417,13 +413,16 @@
             for (const def of UFO_DEFS) {
                 const tile = document.createElement('div');
                 tile.id = `tile-${def.id}`;
-                tile.className = 'flex flex-col gap-1 px-2 py-1 rounded-xl border transition-all duration-200';
+                tile.className = 'shrink-0 flex flex-col gap-1 px-2.5 py-1.5 rounded-xl border transition-all duration-200';
                 tile.title = def.name;
                 tile.style.background = `rgba(${def.rgb}, 0.14)`;
                 tile.style.borderColor = `rgba(${def.rgb}, 0.34)`;
 
                 const topRow = document.createElement('div');
-                topRow.className = 'flex items-center justify-between gap-1.5';
+                topRow.className = 'flex items-center justify-between gap-2';
+
+                const leftGrp = document.createElement('div');
+                leftGrp.className = 'flex items-center gap-1.5 min-w-0';
 
                 const dot = document.createElement('span');
                 dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
@@ -437,35 +436,39 @@
 
                 const scoreEl = document.createElement('span');
                 scoreEl.id = `score-${def.id}`;
-                scoreEl.className = 'text-xs sm:text-sm font-orbitron font-extrabold text-white ml-0.5';
+                scoreEl.className = 'text-xs sm:text-sm font-orbitron font-extrabold text-white';
                 scoreEl.title = 'Round points';
                 scoreEl.textContent = String(scores[def.id] || 0);
+                leftGrp.append(dot, nameEl, scoreEl);
 
-                const gamesWrap = document.createElement('span');
-                gamesWrap.id = `games-wrap-${def.id}`;
-                gamesWrap.className = 'text-[10px] sm:text-xs font-orbitron font-bold ml-1 flex items-baseline gap-0.5';
-                gamesWrap.style.color = `rgba(${def.rgb}, 0.85)`;
-                gamesWrap.title = 'Games won in current set';
-                gamesWrap.textContent = 'G:';
-                const gamesEl = document.createElement('span');
-                gamesEl.id = `games-${def.id}`;
-                gamesEl.className = 'text-slate-100 font-extrabold';
-                gamesEl.textContent = String(games[def.id] || 0);
-                gamesWrap.appendChild(gamesEl);
+                const rightGrp = document.createElement('div');
+                rightGrp.className = 'flex items-center gap-1.5 shrink-0';
 
-                const setsWrap = document.createElement('span');
-                setsWrap.id = `sets-wrap-${def.id}`;
-                setsWrap.className = 'text-xs sm:text-sm font-orbitron font-bold ml-1 flex items-baseline gap-0.5';
-                setsWrap.style.color = `rgba(${def.rgb}, 0.95)`;
-                setsWrap.title = 'Sets won in match';
-                setsWrap.textContent = 'S:';
-                const setsEl = document.createElement('span');
-                setsEl.id = `sets-${def.id}`;
-                setsEl.className = 'text-white font-extrabold';
-                setsEl.textContent = String(sets[def.id] || 0);
-                setsWrap.appendChild(setsEl);
+                const winsWrap = document.createElement('span');
+                winsWrap.id = `wins-wrap-${def.id}`;
+                winsWrap.className = 'text-xs sm:text-sm font-orbitron font-bold flex items-baseline gap-0.5';
+                winsWrap.style.color = `rgba(${def.rgb}, 0.92)`;
+                winsWrap.title = 'Wins in current Best-of-7 championship';
+                winsWrap.textContent = 'W:';
+                const winsEl = document.createElement('span');
+                winsEl.id = `wins-${def.id}`;
+                winsEl.className = 'text-white font-extrabold';
+                winsEl.textContent = String(wins[def.id] || 0);
+                winsWrap.appendChild(winsEl);
 
-                topRow.append(dot, nameEl, scoreEl, gamesWrap, setsWrap);
+                const champsWrap = document.createElement('span');
+                champsWrap.id = `champs-wrap-${def.id}`;
+                champsWrap.className = 'text-[10px] sm:text-xs font-orbitron font-bold flex items-baseline gap-0.5 pl-1 border-l border-white/15 text-slate-300';
+                champsWrap.title = 'Total championships won';
+                champsWrap.textContent = 'C:';
+                const champsEl = document.createElement('span');
+                champsEl.id = `champs-${def.id}`;
+                champsEl.className = 'text-white font-extrabold';
+                champsEl.textContent = String(championships[def.id] || 0);
+                champsWrap.appendChild(champsEl);
+
+                rightGrp.append(winsWrap, champsWrap);
+                topRow.append(leftGrp, rightGrp);
 
                 const statsRow = document.createElement('div');
                 statsRow.className = 'flex items-center gap-2.5 text-[10px] font-orbitron leading-none text-slate-300/90';
@@ -551,10 +554,10 @@
                     if (idx >= 0) UFO_DEFS.splice(idx, 1);
                     delete UFO_NAMES[def.id];
                     delete scores[def.id];
-                    delete games[def.id];
-                    delete sets[def.id];
-                    setTiebreakIds = setTiebreakIds.filter((tid) => tid !== def.id);
-                    superTiebreakIds = superTiebreakIds.filter((tid) => tid !== def.id);
+                    delete wins[def.id];
+                    delete championships[def.id];
+                    champTiebreakIds = champTiebreakIds.filter((tid) => tid !== def.id);
+                    overtimeIds = overtimeIds.filter((tid) => tid !== def.id);
                     renderStartPlayerList();
                     renderScoreboard();
                     initUFOs();
@@ -582,8 +585,8 @@
             UFO_DEFS.push({ id, name, ...pal });
             UFO_NAMES[id] = name;
             scores[id] = 0;
-            games[id] = 0;
-            sets[id] = 0;
+            wins[id] = 0;
+            championships[id] = 0;
             newPlayerInput.value = '';
             renderStartPlayerList();
             renderScoreboard();
@@ -682,19 +685,15 @@
             paused = false;
             roundNumber = 0;
             for (const def of UFO_DEFS) {
-                games[def.id] = 0;
-                sets[def.id] = 0;
+                wins[def.id] = 0;
             }
-            setHistory.length = 0;
+            seriesHistory.length = 0;
             roundWord = WORD;
-            deuceActive = false;
             overtimeActive = false;
             overtimeIds = [];
             pendingTieWinners = [];
-            setTiebreak = false;
-            setTiebreakIds = [];
-            superTiebreak = false;
-            superTiebreakIds = [];
+            champTiebreak = false;
+            champTiebreakIds = [];
             pauseBtn.textContent = 'Pause';
             startModal.classList.add('hidden');
             resetRound();
@@ -1444,141 +1443,117 @@
             return ((UFO_NAMES[id] || id).trim()[0] || '?').toUpperCase();
         }
 
-        function formatCompactGamesScore(ids) {
+        function formatCompactWinsScore(ids) {
             return ids
                 .slice()
-                .sort((a, b) => (games[b] || 0) - (games[a] || 0))
-                .map((id) => `${getPlayerInitial(id)}:${games[id] || 0}`)
+                .sort((a, b) => (wins[b] || 0) - (wins[a] || 0))
+                .map((id) => `${getPlayerInitial(id)}:${wins[id] || 0}`)
                 .join(' ');
         }
 
-        function formatCompactSetsScore(ids) {
+        function formatCompactPointsScore(ids) {
             return ids
                 .slice()
-                .sort((a, b) => (sets[b] || 0) - (sets[a] || 0))
-                .map((id) => `${getPlayerInitial(id)}:${sets[id] || 0}`)
+                .sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
+                .map((id) => `${getPlayerInitial(id)}:${scores[id] || 0}`)
                 .join(' ');
         }
 
-        function renderTennisStrip() {
-            const currentSetNum = Math.min(MAX_SETS, setHistory.length + 1);
+        function formatCompactChampsScore(ids) {
+            return ids
+                .slice()
+                .sort((a, b) => (championships[b] || 0) - (championships[a] || 0))
+                .map((id) => `${getPlayerInitial(id)}:${championships[id] || 0}`)
+                .join(' ');
+        }
+
+        function renderSeriesStrip() {
+            const currentRoundNum = Math.min(MAX_SERIES_ROUNDS, seriesHistory.length + 1);
             const activeIds = UFO_DEFS.map((d) => d.id);
-            const badgeBase = 'px-2 py-0.5 rounded-full font-bold tracking-wider border transition-colors whitespace-nowrap text-[10px]';
+            const badgeBase = 'px-2.5 py-0.5 rounded-full font-bold tracking-wider border transition-colors whitespace-nowrap text-xs sm:text-sm';
 
-            if (tennisPhaseBadgeEl) {
+            if (seriesPhaseBadgeEl) {
                 if (overtimeActive) {
                     const contenders = overtimeIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
                     const bangs = (roundWord.match(/!+$/) || ['!'])[0];
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/80 tennis-badge-pulse`;
-                    tennisPhaseBadgeEl.textContent = contenders ? `TIEBREAK ${bangs} · ${contenders}` : `TIEBREAK ${bangs}`;
-                } else if (superTiebreak) {
-                    const contenders = superTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/70 tennis-badge-pulse`;
-                    tennisPhaseBadgeEl.textContent = contenders ? `SUPER TIEBREAK · ${contenders}` : 'SUPER TIEBREAK';
-                } else if (setTiebreak) {
-                    const contenders = setTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-rose-500/25 text-rose-200 border-rose-300/70 tennis-badge-pulse`;
-                    tennisPhaseBadgeEl.textContent = contenders ? `SET ${currentSetNum} TIEBREAK · ${contenders}` : `SET ${currentSetNum} TIEBREAK`;
-                } else if (deuceActive) {
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-amber-500/20 text-amber-200 border-amber-400/60 tennis-badge-pulse`;
-                    tennisPhaseBadgeEl.textContent = `SET ${currentSetNum} · DEUCE`;
+                    seriesPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/80 tennis-badge-pulse`;
+                    seriesPhaseBadgeEl.textContent = contenders ? `TIEBREAK ${bangs} · ${contenders}` : `TIEBREAK ${bangs}`;
+                } else if (champTiebreak) {
+                    const contenders = champTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
+                    seriesPhaseBadgeEl.className = `${badgeBase} bg-rose-500/25 text-rose-200 border-rose-300/70 tennis-badge-pulse`;
+                    seriesPhaseBadgeEl.textContent = contenders ? `CHAMP TIEBREAK · ${contenders}` : 'CHAMP TIEBREAK';
                 } else if (gameOver) {
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-emerald-500/20 text-emerald-200 border-emerald-400/50`;
-                    tennisPhaseBadgeEl.textContent = 'FINAL';
+                    seriesPhaseBadgeEl.className = `${badgeBase} bg-emerald-500/20 text-emerald-200 border-emerald-400/50`;
+                    seriesPhaseBadgeEl.textContent = 'FINAL';
                 } else {
-                    tennisPhaseBadgeEl.className = `${badgeBase} bg-cyan-500/20 text-cyan-200 border-cyan-400/40`;
-                    tennisPhaseBadgeEl.textContent = `SET ${currentSetNum}`;
+                    seriesPhaseBadgeEl.className = `${badgeBase} bg-cyan-500/20 text-cyan-200 border-cyan-400/40`;
+                    seriesPhaseBadgeEl.textContent = `ROUND ${currentRoundNum} OF ${MAX_SERIES_ROUNDS}`;
                 }
             }
 
-            if (bottomSetsLineEl) {
-                bottomSetsLineEl.innerHTML = '';
-                const buildScoreNumbers = (scoresMap, winnerId = null) => {
-                    const wrap = document.createElement('span');
-                    wrap.className = 'inline-flex items-center gap-0.5 text-[10px] sm:text-[11px] leading-none';
-                    UFO_DEFS.forEach((def, idx) => {
-                        if (idx > 0) {
-                            const sep = document.createElement('span');
-                            sep.className = 'text-slate-600 font-normal';
-                            sep.textContent = '-';
-                            wrap.appendChild(sep);
-                        }
-                        const num = document.createElement('span');
-                        const val = scoresMap && scoresMap[def.id] !== undefined ? scoresMap[def.id] : 0;
-                        const isWin = winnerId && def.id === winnerId;
-                        num.textContent = String(val);
-                        num.style.color = def.color;
-                        num.className = isWin ? 'font-black underline underline-offset-2' : 'font-semibold opacity-85';
-                        num.title = `${def.name}: ${val}`;
-                        wrap.appendChild(num);
-                    });
-                    return wrap;
-                };
-
-                for (let i = 0; i < MAX_SETS; i++) {
-                    const entry = setHistory[i];
-                    const card = document.createElement('div');
-                    card.className = 'flex items-center gap-1.5 px-2 py-1 rounded-xl border text-[10px] leading-none whitespace-nowrap';
+            if (bottomSeriesLineEl) {
+                bottomSeriesLineEl.innerHTML = '';
+                for (let i = 0; i < MAX_SERIES_ROUNDS; i++) {
+                    const entry = seriesHistory[i];
+                    const pill = document.createElement('div');
+                    pill.className = 'flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs sm:text-sm leading-none whitespace-nowrap';
                     if (entry) {
                         const def = UFO_DEFS.find((d) => d.id === entry.winnerId);
                         const rgb = def ? def.rgb : '226,232,240';
                         const color = def ? def.color : '#f1f5f9';
-                        card.style.background = `rgba(${rgb}, 0.16)`;
-                        card.style.borderColor = `rgba(${rgb}, 0.55)`;
-                        card.title = `Set ${entry.setNum}: ${UFO_NAMES[entry.winnerId] || entry.winnerId}${entry.wasTiebreak ? ' (Tiebreak)' : ''} — ${entry.scoreline}`;
+                        pill.style.background = `rgba(${rgb}, 0.18)`;
+                        pill.style.borderColor = `rgba(${rgb}, 0.58)`;
+                        pill.title = `Round ${entry.roundNum}: ${UFO_NAMES[entry.winnerId] || entry.winnerId} — ${entry.scoreline}`;
 
                         const lbl = document.createElement('span');
                         lbl.className = 'font-bold text-slate-300';
-                        lbl.textContent = `S${entry.setNum}`;
+                        lbl.textContent = `R${entry.roundNum}`;
                         const winTag = document.createElement('span');
-                        winTag.className = 'font-extrabold';
+                        winTag.className = 'font-black';
                         winTag.style.color = color;
-                        winTag.textContent = `${getPlayerInitial(entry.winnerId)}${entry.wasTiebreak ? '★' : ''}`;
-                        const nums = buildScoreNumbers(entry.gamesSnapshot || {}, entry.winnerId);
-                        card.append(lbl, winTag, nums);
-                    } else if (!gameOver && i === setHistory.length) {
-                        card.classList.add('border-cyan-400/55', 'bg-cyan-500/12');
-                        card.title = `Set ${i + 1} in progress — ${formatCompactGamesScore(activeIds)}`;
-
-                        const lbl = document.createElement('span');
-                        lbl.className = 'font-bold text-cyan-200';
-                        lbl.textContent = `S${i + 1}`;
-                        const nums = buildScoreNumbers(games, null);
-                        card.append(lbl, nums);
+                        winTag.textContent = getPlayerInitial(entry.winnerId);
+                        pill.append(lbl, winTag);
+                    } else if (!gameOver && i === seriesHistory.length) {
+                        pill.classList.add('border-cyan-400/60', 'bg-cyan-500/15', 'text-cyan-100', 'font-bold');
+                        pill.title = `Round ${i + 1} in progress`;
+                        pill.textContent = `R${i + 1}`;
                     } else {
-                        card.classList.add('border-slate-700/60', 'bg-slate-900/35', 'text-slate-500');
-                        card.title = `Set ${i + 1}`;
-                        card.textContent = `S${i + 1}`;
+                        pill.classList.add('border-slate-700/60', 'bg-slate-900/35', 'text-slate-500');
+                        pill.title = `Round ${i + 1}`;
+                        pill.textContent = `R${i + 1}`;
                     }
-                    bottomSetsLineEl.appendChild(card);
+                    bottomSeriesLineEl.appendChild(pill);
                 }
             }
         }
 
         function updateScoreboard() {
-            let maxSets = 0;
+            let maxWins = 0;
             for (const def of UFO_DEFS) {
-                const s = sets[def.id] || 0;
-                if (s > maxSets) maxSets = s;
+                const w = wins[def.id] || 0;
+                if (w > maxWins) maxWins = w;
             }
             const tbSet = overtimeActive
                 ? new Set(overtimeIds)
-                : (superTiebreak
-                    ? new Set(superTiebreakIds)
-                    : (setTiebreak ? new Set(setTiebreakIds) : null));
+                : (champTiebreak ? new Set(champTiebreakIds) : null);
             for (const def of UFO_DEFS) {
                 const sEl = document.getElementById(`score-${def.id}`);
-                const gEl = document.getElementById(`games-${def.id}`);
-                const setsEl = document.getElementById(`sets-${def.id}`);
-                const setsWrap = document.getElementById(`sets-wrap-${def.id}`);
+                const wEl = document.getElementById(`wins-${def.id}`);
+                const wWrap = document.getElementById(`wins-wrap-${def.id}`);
+                const cEl = document.getElementById(`champs-${def.id}`);
+                const cWrap = document.getElementById(`champs-wrap-${def.id}`);
                 const tile = document.getElementById(`tile-${def.id}`);
-                const setsVal = sets[def.id] || 0;
+                const wVal = wins[def.id] || 0;
+                const cVal = championships[def.id] || 0;
                 if (sEl) sEl.textContent = scores[def.id] || 0;
-                if (gEl) gEl.textContent = games[def.id] || 0;
-                if (setsEl) setsEl.textContent = setsVal;
-                if (setsWrap) {
-                    const isLeader = maxSets > 0 && setsVal === maxSets;
-                    setsWrap.classList.toggle('leader-win-pulse', isLeader);
+                if (wEl) wEl.textContent = wVal;
+                if (cEl) cEl.textContent = cVal;
+                if (cWrap) {
+                    cWrap.style.opacity = cVal > 0 ? '1' : '0.6';
+                }
+                if (wWrap) {
+                    const isLeader = maxWins > 0 && wVal === maxWins;
+                    wWrap.classList.toggle('leader-win-pulse', isLeader);
                 }
                 if (tile) {
                     const inTB = tbSet !== null && tbSet.has(def.id);
@@ -1587,7 +1562,7 @@
                     tile.style.opacity = outOfTB ? (overtimeActive ? '0.35' : '0.52') : '1';
                 }
             }
-            renderTennisStrip();
+            renderSeriesStrip();
             updateUFOStatsHUD();
         }
 
@@ -1638,19 +1613,15 @@
             pauseBtn.textContent = 'Pause';
             gameOverModal.classList.add('hidden');
             for (const def of UFO_DEFS) {
-                games[def.id] = 0;
-                sets[def.id] = 0;
+                wins[def.id] = 0;
             }
-            setHistory.length = 0;
+            seriesHistory.length = 0;
             roundWord = WORD;
-            deuceActive = false;
             overtimeActive = false;
             overtimeIds = [];
             pendingTieWinners = [];
-            setTiebreak = false;
-            setTiebreakIds = [];
-            superTiebreak = false;
-            superTiebreakIds = [];
+            champTiebreak = false;
+            champTiebreakIds = [];
             resetRound();
         }
 
@@ -2036,18 +2007,17 @@
 
         function triggerChampionshipWin(champId, headlineSub) {
             const ids = UFO_DEFS.map((d) => d.id);
+            championships[champId] = (championships[champId] || 0) + 1;
             gameOver = true;
             champAutoRestartTimer = 60.0;
             lastAutoRestartSec = 60;
             if (autoRestartTextEl) autoRestartTextEl.textContent = 'Auto-restarting in 60s...';
             winnerBanner.classList.add('hidden');
             champText.textContent = `${UFO_NAMES[champId]} is the Champion!`;
-            const historyLine = setHistory
-                .map((e) => `S${e.setNum}:${getPlayerInitial(e.winnerId)}${e.wasTiebreak ? '★' : ''}`)
-                .join('  ');
-            const setsLine = formatCompactSetsScore(ids);
+            const winsLine = formatCompactWinsScore(ids);
+            const champsLine = formatCompactChampsScore(ids);
             if (champSubTextEl) {
-                champSubTextEl.textContent = `${headlineSub} • Sets ${setsLine}${historyLine ? ` • ${historyLine}` : ''}`;
+                champSubTextEl.textContent = `${headlineSub} • Series ${winsLine} • Champs ${champsLine}`;
             }
             updateScoreboard();
             gameOverModal.classList.remove('hidden');
@@ -2159,9 +2129,7 @@
             const ids = UFO_DEFS.map((d) => d.id);
             const eligible = overtimeActive
                 ? overtimeIds.filter((id) => ids.includes(id))
-                : (superTiebreak
-                    ? superTiebreakIds.filter((id) => ids.includes(id))
-                    : (setTiebreak ? setTiebreakIds.filter((id) => ids.includes(id)) : ids));
+                : (champTiebreak ? champTiebreakIds.filter((id) => ids.includes(id)) : ids);
             const pool = eligible.length > 0 ? eligible : ids;
 
             let bestScore = -1;
@@ -2176,18 +2144,13 @@
                 pendingTieWinners = roundWinners.slice();
                 roundPhase = 'tie_overtime_intro';
                 roundTimer = 2.2;
-                if (superTiebreak) {
-                    if (winnerEyebrow) winnerEyebrow.textContent = 'Super Tiebreak';
+                if (champTiebreak) {
+                    if (winnerEyebrow) winnerEyebrow.textContent = 'Championship Tiebreak';
                     winnerText.textContent = alreadyInOT ? 'Another Tie!' : 'Sudden-Death Tie!';
                     winnerSub.textContent = `${winnerNames} tied — adding "${alreadyInOT ? 'another !' : '!'}" for the title!`;
-                } else if (setTiebreak) {
-                    if (winnerEyebrow) winnerEyebrow.textContent = `Set ${setHistory.length + 1} Tiebreak`;
-                    winnerText.textContent = alreadyInOT ? 'Another Tie!' : 'Tiebreak Tie!';
-                    winnerSub.textContent = `${winnerNames} tied — adding "${alreadyInOT ? 'another !' : '!'}" sudden death!`;
                 } else {
-                    deuceActive = true;
-                    if (winnerEyebrow) winnerEyebrow.textContent = 'Game Tie · Deuce';
-                    winnerText.textContent = alreadyInOT ? 'Still Tied!' : 'Deuce!';
+                    if (winnerEyebrow) winnerEyebrow.textContent = 'Round Tie';
+                    winnerText.textContent = alreadyInOT ? 'Still Tied!' : 'Tie Breaker!';
                     winnerSub.textContent = `${winnerNames} tied — ${alreadyInOT ? 'adding another "!"!' : 'removing others & adding "!"!'}`;
                 }
                 updateScoreboard();
@@ -2200,92 +2163,55 @@
             roundTimer = 3.2;
             const wId = roundWinners[0];
             const wName = UFO_NAMES[wId];
-            deuceActive = false;
             overtimeActive = false;
             overtimeIds = [];
             pendingTieWinners = [];
 
-            if (superTiebreak) {
-                superTiebreak = false;
-                superTiebreakIds = [];
-                triggerChampionshipWin(wId, 'Won the 5th-Set Super Tiebreak!');
+            if (champTiebreak) {
+                champTiebreak = false;
+                champTiebreakIds = [];
+                triggerChampionshipWin(wId, 'Won the Championship Tiebreak!');
                 return;
             }
 
-            const wasSetTiebreak = setTiebreak;
-            games[wId] = (games[wId] || 0) + 1;
-            const wGames = games[wId] || 0;
-            let maxOtherGames = 0;
-            for (const id of ids) {
-                if (id !== wId && (games[id] || 0) > maxOtherGames) maxOtherGames = games[id] || 0;
+            const completedRoundNum = seriesHistory.length + 1;
+            const scoreline = formatCompactPointsScore(ids);
+            wins[wId] = (wins[wId] || 0) + 1;
+            seriesHistory.push({
+                roundNum: completedRoundNum,
+                winnerId: wId,
+                scoreline
+            });
+
+            if (wins[wId] >= WINS_TO_WIN_CHAMP) {
+                triggerChampionshipWin(wId, `First to ${WINS_TO_WIN_CHAMP} wins!`);
+                return;
             }
-            const wonByTwo = wGames >= GAMES_TO_WIN_SET && (ids.length === 1 || (wGames - maxOtherGames) >= 2);
 
-            if (wasSetTiebreak || wonByTwo) {
-                const completedSetNum = setHistory.length + 1;
-                const scoreline = formatCompactGamesScore(ids);
-                const gamesSnapshot = {};
-                for (const id of ids) gamesSnapshot[id] = games[id] || 0;
-                setHistory.push({
-                    setNum: completedSetNum,
-                    winnerId: wId,
-                    wasTiebreak: wasSetTiebreak,
-                    scoreline,
-                    gamesSnapshot
-                });
-                sets[wId] = (sets[wId] || 0) + 1;
-                for (const id of ids) games[id] = 0;
-                setTiebreak = false;
-                setTiebreakIds = [];
-
-                if (sets[wId] >= SETS_TO_WIN) {
-                    triggerChampionshipWin(wId, `First to ${SETS_TO_WIN} sets!`);
+            if (seriesHistory.length >= MAX_SERIES_ROUNDS) {
+                let maxWins = -1;
+                for (const id of ids) {
+                    if ((wins[id] || 0) > maxWins) maxWins = wins[id] || 0;
+                }
+                const topLeaders = ids.filter((id) => (wins[id] || 0) === maxWins);
+                if (topLeaders.length === 1) {
+                    triggerChampionshipWin(topLeaders[0], `Most wins after ${MAX_SERIES_ROUNDS} rounds!`);
                     return;
                 }
-
-                if (setHistory.length >= MAX_SETS) {
-                    let maxSets = -1;
-                    for (const id of ids) {
-                        if ((sets[id] || 0) > maxSets) maxSets = sets[id] || 0;
-                    }
-                    const topSetLeaders = ids.filter((id) => (sets[id] || 0) === maxSets);
-                    if (topSetLeaders.length === 1) {
-                        triggerChampionshipWin(topSetLeaders[0], `Most sets after ${MAX_SETS} sets!`);
-                        return;
-                    }
-                    superTiebreak = true;
-                    superTiebreakIds = topSetLeaders;
-                    if (winnerEyebrow) winnerEyebrow.textContent = 'Super Tiebreak';
-                    winnerText.textContent = 'Super Tiebreak!';
-                    const names = topSetLeaders.map((id) => UFO_NAMES[id]).join(' & ');
-                    winnerSub.textContent = `${MAX_SETS} sets played — ${names} battle for the title!`;
-                    updateScoreboard();
-                    winnerBanner.classList.remove('hidden');
-                    return;
-                }
-
-                if (winnerEyebrow) winnerEyebrow.textContent = `Set ${completedSetNum} Complete`;
-                winnerText.textContent = `${wName} Takes Set ${completedSetNum}!`;
-                winnerSub.textContent = `${wasSetTiebreak ? 'Tiebreak winner' : scoreline} • Sets ${formatCompactSetsScore(ids)}`;
+                champTiebreak = true;
+                champTiebreakIds = topLeaders;
+                if (winnerEyebrow) winnerEyebrow.textContent = 'Championship Tiebreak';
+                winnerText.textContent = 'Championship Tiebreak!';
+                const names = topLeaders.map((id) => UFO_NAMES[id]).join(' & ');
+                winnerSub.textContent = `${MAX_SERIES_ROUNDS} rounds played — ${names} battle for the title!`;
                 updateScoreboard();
                 winnerBanner.classList.remove('hidden');
                 return;
             }
 
-            // Check if 2+ players are tied at 6–6 (GAMES_TO_WIN_SET) to trigger Set Tiebreak
-            const atSetPoint = ids.filter((id) => (games[id] || 0) >= GAMES_TO_WIN_SET);
-            if (atSetPoint.length >= 2) {
-                setTiebreak = true;
-                setTiebreakIds = atSetPoint;
-                const tbNames = atSetPoint.map((id) => UFO_NAMES[id]).join(' & ');
-                if (winnerEyebrow) winnerEyebrow.textContent = `Set ${setHistory.length + 1} Tiebreak`;
-                winnerText.textContent = `${wName} Forces Tiebreak!`;
-                winnerSub.textContent = `Tied ${GAMES_TO_WIN_SET}–${GAMES_TO_WIN_SET}: ${tbNames} play sudden death!`;
-            } else {
-                if (winnerEyebrow) winnerEyebrow.textContent = `Set ${setHistory.length + 1} · Game Complete`;
-                winnerText.textContent = `${wName} Wins the Game!`;
-                winnerSub.textContent = `Games ${formatCompactGamesScore(ids)} • Sets ${formatCompactSetsScore(ids)}`;
-            }
+            if (winnerEyebrow) winnerEyebrow.textContent = `Round ${completedRoundNum} Complete`;
+            winnerText.textContent = `${wName} Wins Round ${completedRoundNum}!`;
+            winnerSub.textContent = `Wins ${formatCompactWinsScore(ids)} • Champs ${formatCompactChampsScore(ids)}`;
             updateScoreboard();
             winnerBanner.classList.remove('hidden');
         }
