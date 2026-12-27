@@ -103,6 +103,9 @@
             <button id="rulesBtn" class="ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-cyan-200 border-cyan-400/30 hover:bg-cyan-950/60 cursor-pointer">
                 Rules
             </button>
+            <button id="soundBtn" class="ufo-btn px-3.5 py-2.5 rounded-xl glass text-sm font-semibold text-cyan-200 border-cyan-400/30 hover:bg-cyan-950/60 cursor-pointer" title="Toggle sound effects" aria-label="Toggle sound effects">
+                🔊
+            </button>
             <button id="scatterBtn" class="hidden ufo-btn px-4 py-2.5 rounded-xl glass text-sm font-semibold text-amber-200 border-amber-400/30 hover:bg-amber-950/60 cursor-pointer">
                 Scatter
             </button>
@@ -178,10 +181,33 @@
                     </button>
                 </div>
             </div>
-            <label class="flex items-center gap-2.5 mb-3 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/60 cursor-pointer select-none hover:border-cyan-400/50 transition-colors">
-                <input id="useBeamsToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 cursor-pointer" />
-                <span class="text-xs sm:text-sm text-slate-200 font-semibold">Use capture beams</span>
-            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/60 cursor-pointer select-none hover:border-cyan-400/50 transition-colors">
+                    <input id="useBeamsToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 cursor-pointer" />
+                    <span class="text-xs sm:text-sm text-slate-200 font-semibold whitespace-nowrap">Use capture beams</span>
+                </label>
+                <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/60 cursor-pointer select-none hover:border-cyan-400/50 transition-colors">
+                    <input id="soundToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 cursor-pointer" />
+                    <span class="text-xs sm:text-sm text-slate-200 font-semibold whitespace-nowrap">Sound effects</span>
+                </label>
+            </div>
+            <div class="flex items-center justify-between gap-3 mb-3 px-3 py-2 rounded-xl bg-slate-900/50 border border-slate-700/60">
+                <span class="text-xs sm:text-sm text-slate-200 font-semibold">Sound style:</span>
+                <div class="flex rounded-lg bg-slate-950/70 p-0.5 border border-slate-700/60">
+                    <button id="soundArcadeBtn" type="button" data-sound-style="arcade"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        Arcade
+                    </button>
+                    <button id="soundDeepBtn" type="button" data-sound-style="deepspace" title="Deep Space"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">
+                        Deep Space
+                    </button>
+                    <button id="soundSoftBtn" type="button" data-sound-style="soft"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-orbitron font-bold transition-colors cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/50">
+                        Soft
+                    </button>
+                </div>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
                 <div class="px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700/60">
                     <div class="flex items-center justify-between mb-1.5 gap-2">
@@ -216,7 +242,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.36
+                v1.1.43
             </p>
         </div>
     </div>
@@ -266,7 +292,7 @@
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
                 <li><strong class="text-white">Championship (Best of <span id="rulesBestOfTitle">7</span>):</strong> Each Championship is <strong class="text-white">Best of <span id="rulesBestOfDetail">7</span> rounds</strong>—first player to reach <strong class="text-amber-300"><span id="rulesWinsDetail">4</span> wins (W)</strong> takes the Championship! If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, the word switches to <strong class="text-amber-300 font-orbitron">TIE</strong>, and the tied players race through those 3 letters using normal gameplay rules (repeating <strong class="text-amber-300 font-orbitron">TIE</strong> if they tie again). If all <strong class="text-white"><span id="rulesMaxDetail">7</span> rounds</strong> finish with no player at <span id="rulesWinsCap">4</span> wins, a solo leader wins outright; if 2 or more players are tied for the most wins, a <strong class="text-amber-300">CHAMPIONSHIP TIEBREAK</strong> on <strong class="text-amber-300 font-orbitron">TIE</strong> among the tied leaders decides the Champion. Running <strong class="text-white">Championship totals (C)</strong> are tracked per player across restarts (and the game automatically restarts a new Championship after <strong class="text-white">1 minute</strong>).</li>
-                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter reels in along the tractor beam with a pulsing capture ring and sparks (taking longer the farther away it is), then locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">CAPTURING</strong> then <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong id="rulesReleaseZone" class="text-white">2 UFO lengths</strong> from the docks) with a <strong class="text-white">direct line of sight</strong> to the target dock (steering around wormholes, occupied docks, asteroids, rival UFOs, and other floating letters when possible), fly steadily in the same direction for at least <strong class="text-white">0.3–0.4 seconds</strong> to line up a straight shot (aim precision tightens progressively as more letters are docked, down to ~10° on the final letter), release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if struck by a rival UFO's missile or rammed by another UFO while unshielded, stunned, or hit by an asteroid—which also shatters any active shield!), the letter immediately releases in the direction the UFO was moving. If a captured letter touches a wormhole, it is ripped straight from the UFO's beam and teleported through (and if the UFO touches the wormhole, it goes through too). Flying letters, rocket-boosted letters, and occupied docks do not dislodge a captured letter. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by missiles or rival UFO rams, only by an asteroid. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
+                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter reels in along the tractor beam with a pulsing capture ring and sparks (taking longer the farther away it is), then locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">CAPTURING</strong> then <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong id="rulesReleaseZone" class="text-white">2 UFO lengths</strong> from the docks) with a <strong class="text-white">direct line of sight</strong> to the target dock (steering around wormholes, occupied docks, asteroids, rival UFOs, and other floating letters when possible), fly steadily in the same direction for at least <strong class="text-white">0.3–0.4 seconds</strong> to line up a straight shot (aim precision tightens progressively as more letters are docked, down to ~10° on the final letter), release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it backs straight out on retro-thrusters while keeping its dome aimed at the target dock (falling back to a normal exit if boxed in near a wall), then fires forward straight down that line; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if struck by a rival UFO's missile or rammed by another UFO while unshielded, stunned, or hit by an asteroid—which also shatters any active shield!), the letter immediately releases in the direction the UFO was moving. If a captured letter touches a wormhole, it is ripped straight from the UFO's beam and teleported through (and if the UFO touches the wormhole, it goes through too). Flying letters, rocket-boosted letters, and occupied docks do not dislodge a captured letter. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by missiles or rival UFO rams, only by an asteroid. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
                 <li><strong class="text-white">Letter Energy:</strong> Floating letters can be hit <strong class="text-rose-300">10 times</strong> before exploding and respawning from a random wormhole with reset energy.</li>
                 <li><strong class="text-white">Guided Missiles:</strong> UFOs occasionally fire color-matched homing guided missiles at rival UFOs within a <strong class="text-white">120° arc from the top of the dome</strong> (launching from the dome). A UFO carrying a captured letter cannot fire missiles unless it has an active <strong class="text-rose-300">shield</strong>. Missiles fly <strong class="text-white">faster than any UFO</strong> (even powered up) for up to <span class="text-white">2 seconds</span> (exploding harmlessly if they miss or hit a docked letter, while passing through undocked letters). After <strong class="text-rose-300">3 hits</strong>, the target UFO is stunned for <span class="text-amber-300">5 seconds</span> (keeping its player color while flickering with dizzy stars and electric sparks). If a <strong class="text-rose-300">stunned</strong> ship is struck by an asteroid or by a missile from <strong class="text-white">a different UFO</strong> (not the UFO that stunned it), it explodes and that player is out for the rest of the round!</li>
                 <li><strong class="text-white">Power-Ups:</strong> Three glowing pulsing capsules appear outside the release zone with a bright beacon flare and shockwaves (waiting at least <span class="text-amber-300">7 seconds</span> at the start of each round), respawning independently every <span class="text-amber-300">7 seconds</span> after their previous effect ends:
@@ -281,7 +307,7 @@
                 <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It can pass through a wormhole to respawn elsewhere outside the release zone, knocks flying letters and UFOs off course (dislodging a captured letter and shattering any active shield on contact—and destroying a <strong class="text-rose-300">stunned</strong> ship for the rest of the round!), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
-                <li><strong class="text-white">HUD &amp; Controls:</strong> The centered top scoreboard can use the full screen width (wrapping only when needed). Each player's tile shows their first initial (hover for full name), current round points, series wins (<strong>W</strong>—pulsing white for the current leader or tied leaders), total Championships won (<strong>C</strong>—kept across restarts), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
+                <li><strong class="text-white">HUD &amp; Controls:</strong> The centered top scoreboard can use the full screen width (wrapping only when needed). Each player's tile shows their first initial (hover for full name), current round points, series wins (<strong>W</strong>—pulsing white for the current leader or tied leaders), total Championships won (<strong>C</strong>—kept across restarts), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, toggle <strong>Sound</strong>, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
             </ul>
             <button id="gotItRulesBtn" class="ufo-btn mt-6 w-full py-3 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-semibold hover:bg-cyan-500/30 cursor-pointer">
                 Got it!
@@ -296,6 +322,11 @@
         // UI Elements
         const pauseBtn = document.getElementById('pauseBtn');
         const rulesBtn = document.getElementById('rulesBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundArcadeBtn = document.getElementById('soundArcadeBtn');
+        const soundDeepBtn = document.getElementById('soundDeepBtn');
+        const soundSoftBtn = document.getElementById('soundSoftBtn');
         const scatterBtn = document.getElementById('scatterBtn');
         const rulesModal = document.getElementById('rulesModal');
         const closeRulesBtn = document.getElementById('closeRulesBtn');
@@ -353,6 +384,310 @@
         const BASE_GAME_SPEED = 0.92; // baseline pace calibrated so 1.00× matches the previous 0.92× feel
         let GAME_SPEED = 1.0; // user-adjustable speed multiplier relative to BASE_GAME_SPEED
         let RELEASE_ZONE_LENGTHS = 2.0; // open UFO lengths between UFO and dock edge (default 2.0 -> dockR + ufoR * 5)
+        let SOUND_ENABLED = true;
+        let SOUND_STYLE = 'soft'; // 'arcade' | 'deepspace' | 'soft'
+
+        // --- Procedural Web Audio Sound Engine ---
+        const SFX = (() => {
+            let actx = null;
+            let master = null;
+            let deepBus = null;
+            let softBus = null;
+            let noiseBuf = null;
+            const lastPlayed = {};
+
+            function ensureCtx() {
+                if (!SOUND_ENABLED) return null;
+                if (!actx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return null;
+                    actx = new AudioCtx();
+                    master = actx.createGain();
+                    master.gain.value = 0.28;
+                    master.connect(actx.destination);
+
+                    // Warm low-pass + subtle cavernous echo tail for Deep Space style
+                    const lp = actx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.value = 1650;
+                    const dry = actx.createGain();
+                    dry.gain.value = 0.92;
+                    lp.connect(dry);
+                    dry.connect(master);
+
+                    if (typeof actx.createDelay === 'function') {
+                        const delay = actx.createDelay(0.6);
+                        delay.delayTime.value = 0.21;
+                        const fb = actx.createGain();
+                        fb.gain.value = 0.26;
+                        const wet = actx.createGain();
+                        wet.gain.value = 0.28;
+                        lp.connect(delay);
+                        delay.connect(fb);
+                        fb.connect(delay);
+                        delay.connect(wet);
+                        wet.connect(master);
+                    }
+                    deepBus = lp;
+
+                    // Extra gentle low-pass bus for Soft style (warm muted chimes)
+                    const sLp = actx.createBiquadFilter();
+                    sLp.type = 'lowpass';
+                    sLp.frequency.value = 1150;
+                    const sDry = actx.createGain();
+                    sDry.gain.value = 0.88;
+                    sLp.connect(sDry);
+                    sDry.connect(master);
+                    if (typeof actx.createDelay === 'function') {
+                        const sDelay = actx.createDelay(0.5);
+                        sDelay.delayTime.value = 0.16;
+                        const sFb = actx.createGain();
+                        sFb.gain.value = 0.15;
+                        const sWet = actx.createGain();
+                        sWet.gain.value = 0.14;
+                        sLp.connect(sDelay);
+                        sDelay.connect(sFb);
+                        sFb.connect(sDelay);
+                        sDelay.connect(sWet);
+                        sWet.connect(master);
+                    }
+                    softBus = sLp;
+
+                    // Pre-build 0.8s white-noise buffer for explosions, rockets & whooshes
+                    const len = Math.floor(actx.sampleRate * 0.8);
+                    noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+                    const data = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                }
+                if (actx.state === 'suspended') {
+                    actx.resume().catch(() => {});
+                }
+                return actx;
+            }
+
+            function canPlay(key, minMs) {
+                const now = performance.now();
+                if (lastPlayed[key] && now - lastPlayed[key] < minMs) return false;
+                lastPlayed[key] = now;
+                return true;
+            }
+
+            function tone(type, f1, f2, dur, vol = 0.4, delay = 0) {
+                const c = ensureCtx();
+                if (!c || !master) return;
+                const isDeep = SOUND_STYLE === 'deepspace';
+                const isSoft = SOUND_STYLE === 'soft';
+                const pitchScale = isDeep ? 0.62 : (isSoft ? 0.9 : 1.0);
+                const durScale = isDeep ? 1.35 : (isSoft ? 1.12 : 1.0);
+                const attack = isDeep ? 0.024 : (isSoft ? 0.032 : 0.012);
+                const volScale = isDeep ? 1.08 : (isSoft ? 0.58 : 0.85);
+                const oscType = isSoft
+                    ? 'sine'
+                    : (isDeep && (type === 'square' || type === 'sawtooth') ? 'triangle' : type);
+                const scaledDur = dur * durScale;
+                const t0 = c.currentTime + delay * (isDeep ? 1.15 : 1.0);
+                const osc = c.createOscillator();
+                const g = c.createGain();
+                osc.type = oscType;
+                osc.frequency.setValueAtTime(Math.max(28, f1 * pitchScale), t0);
+                if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(28, f2 * pitchScale), t0 + scaledDur);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(vol * volScale, t0 + attack);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + scaledDur);
+                osc.connect(g);
+                g.connect(isSoft && softBus ? softBus : (isDeep && deepBus ? deepBus : master));
+                osc.start(t0);
+                osc.stop(t0 + scaledDur + 0.03);
+            }
+
+            function noise(dur, filterFreq, vol = 0.35, filterType = 'lowpass', delay = 0) {
+                const c = ensureCtx();
+                if (!c || !master || !noiseBuf) return;
+                const isDeep = SOUND_STYLE === 'deepspace';
+                const isSoft = SOUND_STYLE === 'soft';
+                const scaledDur = Math.min(0.76, dur * (isDeep ? 1.4 : (isSoft ? 1.1 : 1.0)));
+                const freq = isDeep ? Math.max(90, filterFreq * 0.55) : (isSoft ? Math.max(120, filterFreq * 0.45) : filterFreq);
+                const volScale = isDeep ? 1.05 : (isSoft ? 0.38 : 0.85);
+                const t0 = c.currentTime + delay;
+                const src = c.createBufferSource();
+                src.buffer = noiseBuf;
+                const flt = c.createBiquadFilter();
+                flt.type = filterType;
+                flt.frequency.setValueAtTime(freq, t0);
+                if (filterType === 'lowpass') {
+                    flt.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.25), t0 + scaledDur);
+                }
+                const g = c.createGain();
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(vol * volScale, t0 + (isDeep || isSoft ? 0.025 : 0.01));
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + scaledDur);
+                src.connect(flt);
+                flt.connect(g);
+                g.connect(isSoft && softBus ? softBus : (isDeep && deepBus ? deepBus : master));
+                src.start(t0);
+                src.stop(t0 + scaledDur + 0.03);
+            }
+
+            return {
+                unlock() { ensureCtx(); },
+                beamCapture() {
+                    if (!canPlay('beamCap', 70)) return;
+                    tone('triangle', 220, 520, 0.18, 0.26);
+                    tone('sine', 440, 760, 0.14, 0.14, 0.03);
+                },
+                captureLock() {
+                    if (!canPlay('capLock', 70)) return;
+                    tone('sine', 580, 620, 0.06, 0.22);
+                    tone('sine', 820, 880, 0.08, 0.22, 0.055);
+                },
+                beamRelease() {
+                    if (!canPlay('beamRel', 70)) return;
+                    tone('triangle', 460, 220, 0.12, 0.24);
+                    noise(0.09, 1400, 0.1, 'bandpass');
+                },
+                letterDock(isBonus = false) {
+                    if (!canPlay('dock', 55)) return;
+                    if (isBonus) {
+                        tone('triangle', 523.25, 523.25, 0.16, 0.34, 0);
+                        tone('triangle', 659.25, 659.25, 0.16, 0.34, 0.06);
+                        tone('triangle', 783.99, 783.99, 0.2, 0.36, 0.12);
+                        tone('sine', 1046.5, 1046.5, 0.3, 0.34, 0.18);
+                    } else {
+                        tone('sine', 493.88, 523.25, 0.1, 0.28, 0);
+                        tone('triangle', 739.99, 783.99, 0.18, 0.28, 0.055);
+                    }
+                },
+                letterDislodge() {
+                    if (!canPlay('dislodge', 80)) return;
+                    tone('sawtooth', 380, 125, 0.2, 0.28);
+                    noise(0.12, 950, 0.22, 'bandpass');
+                },
+                letterExplode() {
+                    if (!canPlay('lExp', 100)) return;
+                    tone('sawtooth', 260, 58, 0.26, 0.34);
+                    noise(0.28, 1200, 0.36, 'lowpass');
+                },
+                missileFire() {
+                    if (!canPlay('mFire', 85)) return;
+                    tone('sawtooth', 760, 190, 0.14, 0.16);
+                    noise(0.1, 2200, 0.1, 'bandpass');
+                },
+                missileHit() {
+                    if (!canPlay('mHit', 75)) return;
+                    tone('triangle', 190, 68, 0.14, 0.34);
+                    noise(0.12, 850, 0.24, 'lowpass');
+                },
+                shieldBlock() {
+                    if (!canPlay('sBlock', 75)) return;
+                    tone('sine', 920, 1420, 0.12, 0.24);
+                    tone('triangle', 1320, 980, 0.09, 0.14, 0.03);
+                },
+                ufoStun() {
+                    if (!canPlay('stun', 160)) return;
+                    tone('sawtooth', 460, 120, 0.36, 0.3);
+                    tone('square', 320, 95, 0.32, 0.14, 0.05);
+                    tone('sine', 640, 220, 0.26, 0.18, 0.1);
+                },
+                ufoDestroy() {
+                    if (!canPlay('uDest', 150)) return;
+                    tone('sawtooth', 160, 38, 0.55, 0.44);
+                    tone('triangle', 95, 32, 0.6, 0.4);
+                    noise(0.55, 1600, 0.48, 'lowpass');
+                },
+                shieldShatter() {
+                    if (!canPlay('sShatter', 120)) return;
+                    tone('triangle', 1380, 320, 0.26, 0.32);
+                    tone('sine', 980, 240, 0.22, 0.2, 0.04);
+                    noise(0.24, 3200, 0.26, 'highpass');
+                },
+                capsuleSpawn() {
+                    if (!canPlay('capSpawn', 250)) return;
+                    tone('sine', 660, 990, 0.18, 0.18);
+                },
+                capsulePickup(type) {
+                    if (!canPlay('capPick', 100)) return;
+                    if (type === 'blue') {
+                        tone('sine', 523.25, 523.25, 0.1, 0.28, 0);
+                        tone('sine', 659.25, 659.25, 0.1, 0.28, 0.05);
+                        tone('sine', 1046.5, 1174.66, 0.22, 0.3, 0.1);
+                    } else if (type === 'silver') {
+                        tone('triangle', 587.33, 440, 0.11, 0.28, 0);
+                        tone('triangle', 880, 740, 0.18, 0.26, 0.06);
+                    } else {
+                        tone('sawtooth', 261.63, 523.25, 0.22, 0.22, 0);
+                        tone('triangle', 392, 783.99, 0.26, 0.26, 0.06);
+                    }
+                },
+                autoDockLaunch() {
+                    if (!canPlay('autoLaunch', 120)) return;
+                    tone('triangle', 260, 820, 0.28, 0.26);
+                    noise(0.26, 1800, 0.22, 'bandpass');
+                },
+                wormhole() {
+                    if (!canPlay('wh', 120)) return;
+                    tone('sine', 680, 190, 0.16, 0.24, 0);
+                    tone('sine', 200, 560, 0.2, 0.24, 0.11);
+                },
+                asteroidSpawn() {
+                    if (!canPlay('astSpawn', 500)) return;
+                    tone('triangle', 92, 52, 0.42, 0.22);
+                    noise(0.35, 320, 0.14, 'lowpass');
+                },
+                roundWin() {
+                    if (!canPlay('rWin', 400)) return;
+                    tone('triangle', 523.25, 523.25, 0.14, 0.3, 0);
+                    tone('triangle', 659.25, 659.25, 0.14, 0.3, 0.1);
+                    tone('triangle', 783.99, 783.99, 0.28, 0.34, 0.2);
+                },
+                tieBreak() {
+                    if (!canPlay('tie', 400)) return;
+                    tone('sawtooth', 392, 392, 0.18, 0.22, 0);
+                    tone('sawtooth', 523.25, 493.88, 0.3, 0.26, 0.16);
+                },
+                champWin() {
+                    if (!canPlay('cWin', 600)) return;
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                    notes.forEach((f, idx) => tone('triangle', f, f, idx === notes.length - 1 ? 0.55 : 0.16, 0.32, idx * 0.095));
+                }
+            };
+        })();
+
+        function setSoundStyle(style, preview = false) {
+            SOUND_STYLE = ['arcade', 'deepspace', 'soft'].includes(style) ? style : 'soft';
+            const activeCls = ['bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50'];
+            const inactiveCls = ['text-slate-400', 'border-transparent', 'hover:text-slate-200'];
+            const apply = (btn, active) => {
+                if (!btn) return;
+                btn.classList.remove(...activeCls, ...inactiveCls);
+                btn.classList.add(...(active ? activeCls : inactiveCls));
+            };
+            apply(soundArcadeBtn, SOUND_STYLE === 'arcade');
+            apply(soundDeepBtn, SOUND_STYLE === 'deepspace');
+            apply(soundSoftBtn, SOUND_STYLE === 'soft');
+            if (preview && SOUND_ENABLED) SFX.letterDock(false);
+        }
+        if (soundArcadeBtn) {
+            soundArcadeBtn.addEventListener('click', () => setSoundStyle('arcade', true));
+        }
+        if (soundDeepBtn) {
+            soundDeepBtn.addEventListener('click', () => setSoundStyle('deepspace', true));
+        }
+        if (soundSoftBtn) {
+            soundSoftBtn.addEventListener('click', () => setSoundStyle('soft', true));
+        }
+
+        function setSoundEnabled(enabled) {
+            SOUND_ENABLED = Boolean(enabled);
+            if (soundToggle) soundToggle.checked = SOUND_ENABLED;
+            if (soundBtn) soundBtn.textContent = SOUND_ENABLED ? '🔊' : '🔇';
+            if (SOUND_ENABLED) SFX.unlock();
+        }
+        if (soundToggle) {
+            soundToggle.addEventListener('change', () => setSoundEnabled(soundToggle.checked));
+        }
+        if (soundBtn) {
+            soundBtn.addEventListener('click', () => setSoundEnabled(!SOUND_ENABLED));
+        }
         const MAX_PLAYERS = 8;
         const PLAYER_PALETTE = [
             { color: '#22d3ee', glow: 'rgba(34,211,238,0.65)', rgb: '34,211,238' },
@@ -777,6 +1112,8 @@
             applyDockWord(cleaned);
             gameSpeedInput.value = String(applyGameSpeed(gameSpeedInput.value));
             releaseZoneInput.value = String(applyReleaseZone(releaseZoneInput.value, false));
+            if (soundToggle) setSoundEnabled(soundToggle.checked);
+            SFX.unlock();
             USE_BEAMS = useBeamsToggle.checked;
             gameStarted = true;
             paused = false;
@@ -1026,6 +1363,7 @@
         }
 
         function spawnWormholeRespawnEffect(x, y, accentColor = '#38bdf8', scale = 1.0) {
+            SFX.wormhole();
             spawnRipple(x, y, 88 * scale, '#c084fc');
             spawnRipple(x, y, 60 * scale, accentColor);
             spawnRipple(x, y, 36 * scale, '#ffffff');
@@ -1362,6 +1700,7 @@
 
         function awardLetterPoint(letter) {
             if (roundPhase !== 'playing' || gameOver) return;
+            SFX.letterDock(Boolean(letter.isBonus));
             if (letter.lastHitBy && scores[letter.lastHitBy] !== undefined) {
                 scores[letter.lastHitBy] += letter.isBonus ? 3 : 1;
                 updateScoreboard();
@@ -1482,6 +1821,9 @@
                     deliverySideY: 0,
                     deliverySideX: 0,
                     deliveryMode: 'align',
+                    isBackingUp: false,
+                    backupTargetX: 0,
+                    backupTargetY: 0,
                     leftReleaseZone: true,
                     steadyDirTimer: 0,
                     steadyDirX: 0,
@@ -2208,6 +2550,7 @@
                 champSubTextEl.textContent = `${headlineSub} • Series ${winsLine} • Champs ${champsLine}`;
             }
             updateScoreboard();
+            SFX.champWin();
             triggerScreenShake(3.0, 0.25);
             triggerImpactFlash('#ffffff', 0.1);
             gameOverModal.classList.remove('hidden');
@@ -2272,6 +2615,7 @@
             const winnerNames = roundWinners.map((id) => UFO_NAMES[id]).join(' & ');
 
             if (roundWinners.length > 1) {
+                SFX.tieBreak();
                 const alreadyInOT = overtimeActive;
                 pendingTieWinners = roundWinners.slice();
                 roundPhase = 'tie_overtime_intro';
@@ -2344,6 +2688,7 @@
             if (winnerEyebrow) winnerEyebrow.textContent = `Round ${completedRoundNum} Complete`;
             winnerText.textContent = `${wName} Wins Round ${completedRoundNum}!`;
             winnerSub.textContent = 'Next round launching shortly...';
+            SFX.roundWin();
             updateScoreboard();
             winnerBanner.classList.remove('hidden');
         }
@@ -2421,6 +2766,7 @@
             u.eliminated = true;
             u.stunTimer = 0;
             u.stunnedBy = null;
+            u.isBackingUp = false;
             u.hitsTaken = 0;
             u.powerUpTimer = 0;
             u.autoDockTimer = 0;
@@ -2436,6 +2782,7 @@
             spawnParticles(u.x, u.y, u.color, 22, 220);
             spawnParticles(u.x, u.y, '#fb923c', 18, 210);
             spawnParticles(u.x, u.y, '#fde047', 12, 180);
+            SFX.ufoDestroy();
             triggerScreenShake(5.5, 0.28);
             triggerImpactFlash(reasonColor, 0.12);
 
@@ -2462,12 +2809,14 @@
             u.deliverySideY = 0;
             u.deliverySideX = 0;
             u.deliveryMode = 'align';
+            u.isBackingUp = false;
             u.leftReleaseZone = true;
             u.steadyDirTimer = 0;
             u.steadyDirX = 0;
             u.steadyDirY = 0;
             if (!cl || cl.docked) return null;
 
+            SFX.beamRelease();
             cl.capturedBy = null;
             u.lastReleasedLetterId = lockCoast ? cl.id : null;
             const speed = Math.hypot(u.vx, u.vy);
@@ -2828,11 +3177,14 @@
                 const maxBeamReach = u.radius * 2 * 10; // 10x UFO width
 
                 const chaseTarget = targetDislodgeDock || targetPowerUp;
+                if (!heldLetter) u.isBackingUp = false;
                 if (isEscaping) {
+                    u.isBackingUp = false;
                     // Curve away smoothly from a stuck rival UFO before resuming normal AI
                     const eLen = Math.hypot(u.escapeVx, u.escapeVy) || 1;
                     steerUFOThrusters(u, u.escapeVx / eLen, u.escapeVy / eLen, eLen, dt, 360);
                 } else if (isCoastingPostRelease) {
+                    u.isBackingUp = false;
                     // Continue smoothly in the same direction for 0.1s right after releasing a captured letter
                     u.vx = u.postReleaseVx;
                     u.vy = u.postReleaseVy;
@@ -2841,6 +3193,8 @@
                     // stage well clear of occupied docks ('align'), then make one clean straight run toward the dock ('run').
                     const dock = findAvailableDockFor(heldLetter.char, u.x, u.y);
                     if (dock) {
+                        u.backupTargetX = dock.x;
+                        u.backupTargetY = dock.y;
                         if (u.deliverySideY !== -1 && u.deliverySideY !== 1) {
                             u.deliverySideY = u.y < dock.y ? -1 : (u.y > dock.y ? 1 : (Math.random() < 0.5 ? -1 : 1));
                         }
@@ -2849,8 +3203,35 @@
                         }
                         const sideY = u.deliverySideY;
                         const sideX = u.deliverySideX;
-                        if (!u.leftReleaseZone) {
-                            // Captured inside the release zone: immediately burst straight outside along the shortest clear path
+                        const minReleaseDist = getReleaseZoneClearance(dock.radius, u.radius);
+                        const extraRunway = isPowered ? 65 : 0; // fast shielded UFOs need extra turning room
+                        const backPad = u.radius + heldLetter.radius + 28;
+                        const dDockX = u.x - dock.x;
+                        const dDockY = u.y - dock.y;
+                        const dDockDist = Math.hypot(dDockX, dDockY) || 1;
+                        const awayX = dDockX / dDockDist;
+                        const awayY = dDockY / dDockDist;
+                        const backupGoalDist = minReleaseDist + 75 + extraRunway;
+                        const wallProbeDist = 68;
+                        const hasBackupWallRoom = (u.x + awayX * wallProbeDist) > backPad
+                            && (u.x + awayX * wallProbeDist) < width - backPad
+                            && (u.y + awayY * wallProbeDist) > backPad
+                            && (u.y + awayY * wallProbeDist) < height - backPad;
+                        const canFinishBackup = u.leftReleaseZone && dDockDist >= backupGoalDist;
+
+                        if ((!u.leftReleaseZone || (u.isBackingUp && !canFinishBackup)) && hasBackupWallRoom) {
+                            // Back straight out on retro-thrusters while keeping the dome aimed at the target dock
+                            u.isBackingUp = true;
+                            u.backupTargetX = dock.x;
+                            u.backupTargetY = dock.y;
+                            const backGoalX = u.x + awayX * 220;
+                            const backGoalY = u.y + awayY * 220;
+                            const backSteer = steerAroundWormholes(u, backGoalX, backGoalY);
+                            const backSpeed = isPowered ? 310 : 205;
+                            steerUFOThrusters(u, backSteer.x, backSteer.y, backSpeed, dt, isPowered ? 680 : 480);
+                        } else if (!u.leftReleaseZone) {
+                            // Boxed in near a screen wall inside the release zone: slide outside cleanly
+                            u.isBackingUp = false;
                             const rz = getReleaseZoneParams();
                             let outX = 0;
                             let outY = sideY;
@@ -2871,7 +3252,6 @@
                                     outX = ex / eDist;
                                     outY = ey / eDist;
                                 }
-                                // If very close to top/bottom wall, slide sideways away from the dock row to exit the capsule cleanly
                                 const nearTopWall = outY < 0 && u.y < u.radius + heldLetter.radius + 36;
                                 const nearBotWall = outY > 0 && u.y > height - (u.radius + heldLetter.radius + 36);
                                 if (nearTopWall || nearBotWall) {
@@ -2885,10 +3265,13 @@
                             const exitSpeed = isPowered ? 480 : 340;
                             steerUFOThrusters(u, exitSteer.x, exitSteer.y, exitSpeed, dt, isPowered ? 820 : 620);
                         } else {
+                        if (u.isBackingUp) {
+                            u.isBackingUp = false;
+                            // Already aimed at the dock after backing out -> commit straight to the firing run!
+                            u.deliveryMode = 'run';
+                        }
                         const dockR = docks[0] ? docks[0].radius : 28;
                         const padY = u.radius + heldLetter.radius + 26;
-                        const minReleaseDist = getReleaseZoneClearance(dock.radius, u.radius);
-                        const extraRunway = isPowered ? 65 : 0; // fast shielded UFOs need extra turning room
                         const stageDist = minReleaseDist + 145 + extraRunway;
                         const padX = u.radius + heldLetter.radius + 26;
                         let stageX = dock.x;
@@ -3029,7 +3412,11 @@
                         sy /= sLen;
 
                         const deliverySpeed = isPowered ? 440 : 230;
-                        steerUFOThrusters(u, sx, sy, deliverySpeed, dt, isPowered ? 620 : 320);
+                        // Give slightly brisker forward thrust when switching straight from a backup pullback into the firing run
+                        const forwardAccel = (u.deliveryMode === 'run' && (u.vx * sx + u.vy * sy) < 0)
+                            ? (isPowered ? 720 : 500)
+                            : (isPowered ? 620 : 320);
+                        steerUFOThrusters(u, sx, sy, deliverySpeed, dt, forwardAccel);
                         }
                     }
                 } else if (chaseTarget) {
@@ -3134,6 +3521,7 @@
                             targetLetter.beamLockTimer = 1.0;
                             targetLetter.beamLockOwner = u.id;
                             triggeredAutoDock = true;
+                            SFX.autoDockLaunch();
                             spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 2.6, '#7dd3fc');
                             spawnParticles(targetLetter.x, targetLetter.y, '#7dd3fc', 16, 150);
                         }
@@ -3144,6 +3532,7 @@
                             exploded = true;
                             spawnParticles(targetLetter.x, targetLetter.y, '#fb7185', 22, 190);
                             spawnRipple(targetLetter.x, targetLetter.y, 75, '#fb7185');
+                            SFX.letterExplode();
                             triggerScreenShake(4.0, 0.2);
                             triggerImpactFlash('#fb7185', 0.08);
 
@@ -3217,6 +3606,7 @@
                             spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 2.5, u.color);
                             spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 1.65, '#ffffff');
                             spawnParticles(targetLetter.x, targetLetter.y, u.color, 12, 130);
+                            SFX.beamCapture();
                         }
 
                         if (!isPowered) {
@@ -3272,6 +3662,7 @@
                         const mdist = Math.hypot(mdx, mdy) || 1;
                         const domeOriginX = u.x + mDomeDirX * (u.radius * 0.38);
                         const domeOriginY = u.y + mDomeDirY * (u.radius * 0.38);
+                        SFX.missileFire();
                         missiles.push({
                             ownerId: u.id,
                             targetId: target.id,
@@ -3391,6 +3782,7 @@
                             spawnRipple(d.x, d.y, d.radius * 3.0, '#f8fafc');
                             spawnRipple(d.x, d.y, d.radius * 2.1, '#cbd5e1');
                             spawnParticles(d.x, d.y, '#e2e8f0', 22, 195);
+                            SFX.letterDislodge();
 
                             u.vx = nx * 145;
                             u.vy = ny * 145;
@@ -3445,6 +3837,7 @@
                             spawnRipple(holdX, holdY, heldLetter.radius * 1.9, u.color);
                             spawnRipple(holdX, holdY, heldLetter.radius * 1.25, '#ffffff');
                             spawnParticles(holdX, holdY, '#ffffff', 6, 80);
+                            SFX.captureLock();
                         }
                     } else {
                         u.captureTimer = Math.max(0, u.captureTimer - dt);
@@ -3583,6 +3976,7 @@
                                     u.autoDockTimer = 0;
                                     l.autoDockTargetIndex = dock.index;
                                     l.dockCooldown = 0;
+                                    SFX.autoDockLaunch();
                                     spawnRipple(l.x, l.y, l.radius * 2.6, '#7dd3fc');
                                     spawnParticles(l.x, l.y, '#7dd3fc', 16, 150);
                                 }
@@ -3713,6 +4107,7 @@
                             // Shield blocks all missile damage and keeps any captured letter locked
                             spawnParticles(m.x, m.y, '#38bdf8', 10, 120);
                             spawnRipple(target.x, target.y, target.radius * 2.1, '#fde047');
+                            SFX.shieldBlock();
                             missiles.splice(i, 1);
                             continue;
                         }
@@ -3727,8 +4122,11 @@
                             target.stunTimer = 5.0;
                             target.stunnedBy = m.ownerId;
                             spawnRipple(target.x, target.y, 70, '#fbbf24');
+                            SFX.ufoStun();
                             triggerScreenShake(3.5, 0.18);
                             triggerImpactFlash('#fbbf24', 0.07);
+                        } else {
+                            SFX.missileHit();
                         }
                         missiles.splice(i, 1);
                         continue;
@@ -3893,6 +4291,7 @@
                 verts,
                 craters
             });
+            SFX.asteroidSpawn();
         }
 
         function updateAsteroids(dt) {
@@ -3980,6 +4379,7 @@
                             spawnRipple(u.x, u.y, u.radius * 3.1, '#fca5a5');
                             spawnRipple(u.x, u.y, u.radius * 2.1, '#ffffff');
                             spawnParticles(u.x, u.y, '#fca5a5', 22, 200);
+                            SFX.shieldShatter();
                             triggerScreenShake(3.8, 0.2);
                             triggerImpactFlash('#fca5a5', 0.09);
                         }
@@ -4047,6 +4447,7 @@
                             spawnRipple(d.x, d.y, d.radius * 2.1, '#cbd5e1');
                             spawnParticles(d.x, d.y, '#cbd5e1', 18, 175);
                             spawnParticles(d.x, d.y, '#fb923c', 10, 150);
+                            SFX.letterDislodge();
                             triggerScreenShake(4.5, 0.22);
                             triggerImpactFlash('#fdba74', 0.09);
                         } else {
@@ -4166,6 +4567,7 @@
             spawnRipple(px, py, 60, '#ffffff');
             spawnParticles(px, py, midColor, 20, 210);
             spawnParticles(px, py, lightColor, 12, 130);
+            SFX.capsuleSpawn();
         }
 
         function updatePowerUps(dt) {
@@ -4236,6 +4638,7 @@
                         if (p.type === 'blue') {
                             u.autoDockTimer = 3.0;
                             bluePowerUpSpawnTimer = 7.0;
+                            SFX.capsulePickup('blue');
                             spawnRipple(u.x, u.y, u.radius * 3.0, '#7dd3fc');
                             spawnRipple(u.x, u.y, u.radius * 2.1, '#38bdf8');
                             spawnParticles(u.x, u.y, '#7dd3fc', 22, 180);
@@ -4244,11 +4647,13 @@
                             const pickedDock = pickDislodgeTargetDock(u);
                             u.dislodgeTargetDockIndex = pickedDock ? pickedDock.index : -1;
                             silverPowerUpSpawnTimer = 7.0;
+                            SFX.capsulePickup('silver');
                             spawnRipple(u.x, u.y, u.radius * 3.0, '#f8fafc');
                             spawnRipple(u.x, u.y, u.radius * 2.1, '#cbd5e1');
                             spawnParticles(u.x, u.y, '#e2e8f0', 22, 180);
                         } else {
                             u.powerUpTimer = 7.0;
+                            SFX.capsulePickup('red');
                             u.hitsTaken = 0;
                             u.stunTimer = 0;
                             u.stunnedBy = null;
@@ -5243,22 +5648,63 @@
                 ctx.fill();
 
                 // Smoothly tilt the UFO full 360° toward its direction of travel
+                // (or stay aimed straight at the target dock while backing out and braking forward so the letter never flips 180°)
                 const speed = Math.hypot(u.vx, u.vy);
+                let holdAimAtDock = false;
+                let movingAwayFromDock = false;
+                if (!isStunned && u.capturedLetterId !== null) {
+                    if (u.isBackingUp) {
+                        holdAimAtDock = true;
+                        movingAwayFromDock = true;
+                    } else if (u.deliveryMode === 'run') {
+                        const tdx = u.backupTargetX - u.x;
+                        const tdy = u.backupTargetY - u.y;
+                        const tDist = Math.hypot(tdx, tdy) || 1;
+                        const velDot = speed > 1 ? (u.vx * tdx + u.vy * tdy) / (speed * tDist) : 1;
+                        if (velDot < 0.35) {
+                            holdAimAtDock = true;
+                            movingAwayFromDock = velDot < 0;
+                        }
+                    }
+                }
                 const targetTilt = isStunned
                     ? 0
-                    : (speed > 15 ? Math.atan2(u.vx, -u.vy) : (u.tilt || 0));
+                    : (holdAimAtDock
+                        ? Math.atan2(u.backupTargetX - u.x, -(u.backupTargetY - u.y))
+                        : (speed > 15 ? Math.atan2(u.vx, -u.vy) : (u.tilt || 0)));
                 let tiltDiff = targetTilt - (u.tilt || 0);
                 while (tiltDiff > Math.PI) tiltDiff -= Math.PI * 2;
                 while (tiltDiff < -Math.PI) tiltDiff += Math.PI * 2;
-                u.tilt = (u.tilt || 0) + tiltDiff * 0.12;
+                u.tilt = (u.tilt || 0) + tiltDiff * (holdAimAtDock ? 0.25 : 0.12);
 
                 // Draw tilted saucer, dome, and bottom-mounted thruster
                 ctx.save();
                 ctx.translate(cx, cy);
                 ctx.rotate(u.tilt);
 
-                // Bottom-mounted thruster flame (fires down along local +y, opposite travel direction)
-                if (!isStunned && speed > 15) {
+                // Bottom-mounted thruster flame (hidden while backing away; show subtle forward retro jets instead)
+                if (!isStunned && movingAwayFromDock && u.capturedLetterId !== null && speed > 15) {
+                    const retroFlicker = 0.8 + Math.sin(simTime * 48 + u.radius) * 0.18;
+                    const puffLen = u.radius * 0.56 * retroFlicker;
+                    const puffW = u.radius * 0.13;
+                    for (const side of [-1, 1]) {
+                        ctx.save();
+                        ctx.translate(side * rx * 0.58, -ry * 0.34);
+                        const rGrad = ctx.createLinearGradient(0, 0, 0, -puffLen);
+                        rGrad.addColorStop(0, '#e0f2fe');
+                        rGrad.addColorStop(0.55, u.color);
+                        rGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        ctx.fillStyle = rGrad;
+                        ctx.shadowColor = u.color;
+                        ctx.shadowBlur = 6;
+                        ctx.beginPath();
+                        ctx.moveTo(-puffW, 0);
+                        ctx.quadraticCurveTo(0, -puffLen * 1.15, puffW, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                } else if (!isStunned && speed > 15) {
                     const thrust = Math.min(1.6, speed / 220);
                     const flicker = 0.86 + Math.sin(u.wobble * 9) * 0.11 + Math.sin(simTime * 53 + u.radius) * 0.07;
                     const flameLen = u.radius * (0.38 + thrust * 0.82) * flicker;
