@@ -135,14 +135,21 @@
             </p>
             <div class="flex gap-3 mb-4">
                 <div class="flex-1 min-w-0">
-                    <label for="dockWordInput" class="block text-xs text-slate-300 mb-1.5">Dock word (2–14):</label>
+                    <label for="dockWordInput" class="block text-xs text-slate-300 mb-1.5">Dock word (3–14):</label>
                     <input id="dockWordInput" type="text" maxlength="14" value="PETERMANS" placeholder="Enter dock word..." autocomplete="off"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-slate-600/60 text-white text-sm font-orbitron uppercase tracking-widest placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
                 </div>
                 <div class="w-36 shrink-0">
-                    <span class="block text-xs text-slate-300 mb-1.5 whitespace-nowrap">Match format:</span>
-                    <div title="Best of 7 rounds — first to 4 wins takes the championship" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/70 border border-cyan-400/35 text-cyan-200 text-[11px] font-orbitron font-bold text-center whitespace-nowrap">
-                        Best of 7
+                    <span class="block text-xs text-slate-300 mb-1.5 whitespace-nowrap">Best of:</span>
+                    <div class="flex rounded-xl bg-slate-900/70 p-1 border border-slate-600/60 gap-0.5">
+                        <button id="bestOf3Btn" type="button" data-best-of="3"
+                            class="flex-1 py-1.5 rounded-lg text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">3</button>
+                        <button id="bestOf5Btn" type="button" data-best-of="5"
+                            class="flex-1 py-1.5 rounded-lg text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">5</button>
+                        <button id="bestOf7Btn" type="button" data-best-of="7"
+                            class="flex-1 py-1.5 rounded-lg text-[11px] font-orbitron font-bold transition-colors cursor-pointer bg-cyan-500/25 text-cyan-200 border border-cyan-400/50">7</button>
+                        <button id="bestOf11Btn" type="button" data-best-of="11"
+                            class="flex-1 py-1.5 rounded-lg text-[11px] font-orbitron font-bold transition-colors cursor-pointer text-slate-400 border border-transparent hover:text-slate-200">11</button>
                     </div>
                 </div>
             </div>
@@ -175,13 +182,23 @@
                 <input id="useBeamsToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 cursor-pointer" />
                 <span class="text-xs sm:text-sm text-slate-200 font-semibold">Use capture beams</span>
             </label>
-            <div class="mb-4 px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700/60">
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="gameSpeedInput" class="text-xs sm:text-sm text-slate-200 font-semibold">Game speed:</label>
-                    <span id="gameSpeedLabel" class="text-xs sm:text-sm font-orbitron font-bold text-cyan-300">1.00×</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+                <div class="px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700/60">
+                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                        <label for="gameSpeedInput" class="text-xs text-slate-200 font-semibold whitespace-nowrap">Game speed:</label>
+                        <span id="gameSpeedLabel" class="text-xs font-orbitron font-bold text-cyan-300">1.00×</span>
+                    </div>
+                    <input id="gameSpeedInput" type="range" min="0.5" max="1.5" step="0.02" value="1.00"
+                        class="w-full accent-cyan-400 cursor-pointer" />
                 </div>
-                <input id="gameSpeedInput" type="range" min="0.5" max="1.5" step="0.02" value="1.00"
-                    class="w-full accent-cyan-400 cursor-pointer" />
+                <div class="px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700/60">
+                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                        <label for="releaseZoneInput" class="text-xs text-slate-200 font-semibold whitespace-nowrap">Release zone:</label>
+                        <span id="releaseZoneLabel" class="text-xs font-orbitron font-bold text-cyan-300">2.0 UFOs</span>
+                    </div>
+                    <input id="releaseZoneInput" type="range" min="0.5" max="6" step="0.5" value="2.0"
+                        class="w-full accent-cyan-400 cursor-pointer" />
+                </div>
             </div>
             <p class="text-xs text-slate-300 mb-3">Pilots ready for launch (<span id="playerCountLabel">4</span>/8):</p>
             <div id="playerList" class="flex flex-wrap gap-2 mb-4 min-h-[36px]"></div>
@@ -199,7 +216,7 @@
                 Launch Game
             </button>
             <p id="versionLabel" class="text-[10px] font-orbitron tracking-[0.2em] text-slate-400/80 text-center mt-3">
-                v1.1.17
+                v1.1.36
             </p>
         </div>
     </div>
@@ -239,29 +256,29 @@
                     <li><strong class="text-white">Goal:</strong> Race to dock all letters of the word—last UFO to capture (or nudge) a letter before it docks gets <strong class="text-emerald-300">1 pt</strong> (<strong class="text-amber-300">3 pts</strong> for rainbow bonus letters).</li>
                     <li><strong class="text-white">Capture &amp; Release:</strong> UFOs grab letters with tractor beams (up to <strong class="text-white">7s</strong>), line up a straight shot outside the dashed <strong class="text-white">RELEASE ZONE</strong>, and release so inertia glides them into the nearest matching dock.</li>
                     <li><strong class="text-white">Action:</strong> Homing missiles stun rivals (<strong class="text-rose-300">3 hits = 5s</strong>); grab <strong class="text-rose-300">red</strong> (shield), <strong class="text-sky-300">blue</strong> (auto-dock rocket), and <strong class="text-slate-200">silver</strong> (knock out leader's docked letter) capsules to gain an edge.</li>
-                    <li><strong class="text-white">Winning:</strong> <strong class="text-white">Best of 7</strong> rounds wins a <strong class="text-amber-300">Championship (C)</strong> (first to <strong class="text-white">4 wins</strong>, max <strong class="text-white">7 rounds</strong>). Round ties drop non-tied players, add an <strong class="text-amber-300">!</strong> letter to the word, and let the tied players keep racing!</li>
+                    <li><strong class="text-white">Winning:</strong> <strong class="text-white">Best of <span id="rulesBestOfSummary">7</span></strong> rounds wins a <strong class="text-amber-300">Championship (C)</strong> (first to <strong class="text-white"><span id="rulesWinsSummary">4</span> wins</strong>, max <strong class="text-white"><span id="rulesMaxSummary">7</span> rounds</strong>). Ties drop non-tied players and switch the word to <strong class="text-amber-300 font-orbitron">TIE</strong> under normal rules!</li>
                 </ul>
             </div>
 
             <h3 class="text-xs uppercase tracking-[0.22em] text-slate-400 font-orbitron font-bold mb-3">Detailed Rules</h3>
             <ul class="space-y-3 text-sm text-slate-200 leading-relaxed list-disc pl-5">
-                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">2–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Championships are <strong class="text-amber-300">Best of 7</strong> (first to <strong class="text-white">4 wins</strong>).</li>
+                <li><strong class="text-white">Setup:</strong> Before launching, you can add or remove pilots (<strong class="text-white">1–8 players</strong>), customize the dock word (<strong class="text-white">3–14 letters or numbers</strong>), switch the dock layout between <strong class="text-cyan-300">Row</strong>, <strong class="text-cyan-300">Circle</strong>, <strong class="text-cyan-300">Tri</strong> (triangle), <strong class="text-cyan-300">Wave</strong> (wavy), and <strong class="text-cyan-300">Alt</strong> (cycling through all four each round, default), adjust <strong class="text-cyan-300">Game speed</strong> (<strong class="text-white">0.5×–1.5×</strong>, default <strong class="text-white">1.00×</strong>), configure the <strong class="text-cyan-300">Release zone</strong> distance (<strong class="text-white">0.5–6.0 UFO lengths</strong>, default <strong class="text-white">2.0</strong>), and toggle <strong class="text-white">Use capture beams</strong> (checked by default; when unchecked, UFOs physically line up behind floating letters to nudge them toward their docks and earn credit on bumps). Championships can be set to <strong class="text-amber-300">Best of 3, 5, 7, or 11</strong> (default <strong class="text-white">Best of 7</strong>).</li>
                 <li><strong class="text-white">Objective:</strong> UFOs race to dock the floating letters spelling <strong id="rulesWord" class="text-white font-orbitron tracking-wider">PETERMANS</strong> in the center. Each UFO tilts a full <strong class="text-white">360°</strong> into its direction of travel with a bottom-mounted thruster and flies with rounded spaceflight inertia (no sharp snaps). Duplicate letters (like the two <strong class="text-white">E</strong>s) can dock in whichever matching open slot is closest.</li>
                 <li><strong class="text-white">Scoring &amp; Bonus Letters:</strong> Whichever UFO last captured (or nudged) a letter before it locks into its dock earns <strong class="text-emerald-300">1 point</strong>. Every <strong class="text-amber-300">10 seconds</strong>, one floating letter becomes a shimmering rainbow bonus letter (<strong class="text-white">★ 3×</strong>) for <strong class="text-amber-300">7 seconds</strong>, earning <strong class="text-white">3 points</strong> if docked in time. All UFOs prioritize chasing the bonus letter when it appears. Whoever has the most points when the word is complete wins the round (the simulation continues in the background so in-flight missiles and effects finish cleanly while UFOs brake to a stop, stop firing, and any visible capsules or active powers clear immediately).</li>
-                <li><strong class="text-white">Championship (Best of 7):</strong> Each Championship is <strong class="text-white">Best of 7 rounds</strong>—first player to reach <strong class="text-amber-300">4 wins (W)</strong> takes the Championship! If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, a sudden-death <strong class="text-amber-300">!</strong> letter is added to the word (e.g., <strong class="text-white font-orbitron">PETERMANS!</strong>), and the tied players keep playing right away to break the tie (adding another <strong class="text-amber-300">!</strong> if it ties again). If all <strong class="text-white">7 rounds</strong> finish with no player at 4 wins, a solo leader wins outright; if 2 or more players are tied for the most wins, a sudden-death <strong class="text-amber-300">CHAMPIONSHIP TIEBREAK</strong> round among the tied leaders decides the Champion. Running <strong class="text-white">Championship totals (C)</strong> are tracked per player across restarts (and the game automatically restarts a new Championship after <strong class="text-white">1 minute</strong>).</li>
-                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong class="text-white">3 UFO lengths</strong> from the docks), fly steadily in the same direction for at least <strong class="text-white">0.3 seconds</strong> to line up a straight shot, release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if anything collides with an unshielded UFO—another UFO, flying letter, rocket-boosted letter, missile, asteroid, or occupied dock—or if the UFO is stunned or enters a wormhole), the letter immediately releases in the direction the UFO was moving. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by collisions. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
+                <li><strong class="text-white">Championship (Best of <span id="rulesBestOfTitle">7</span>):</strong> Each Championship is <strong class="text-white">Best of <span id="rulesBestOfDetail">7</span> rounds</strong>—first player to reach <strong class="text-amber-300"><span id="rulesWinsDetail">4</span> wins (W)</strong> takes the Championship! If 2 or more players tie for the highest score when the word finishes, non-tied players are removed from the arena, the word switches to <strong class="text-amber-300 font-orbitron">TIE</strong>, and the tied players race through those 3 letters using normal gameplay rules (repeating <strong class="text-amber-300 font-orbitron">TIE</strong> if they tie again). If all <strong class="text-white"><span id="rulesMaxDetail">7</span> rounds</strong> finish with no player at <span id="rulesWinsCap">4</span> wins, a solo leader wins outright; if 2 or more players are tied for the most wins, a <strong class="text-amber-300">CHAMPIONSHIP TIEBREAK</strong> on <strong class="text-amber-300 font-orbitron">TIE</strong> among the tied leaders decides the Champion. Running <strong class="text-white">Championship totals (C)</strong> are tracked per player across restarts (and the game automatically restarts a new Championship after <strong class="text-white">1 minute</strong>).</li>
+                <li><strong class="text-white">Capture Beams:</strong> When enabled, UFOs use color-matched tractor beams to capture a floating letter—firing only from the <strong class="text-white">dome side (180° arc)</strong>, up to <span class="text-white">10× the UFO's width</span>, with a clear line of sight (never into or through wormholes or docked letters). A captured letter reels in along the tractor beam with a pulsing capture ring and sparks (taking longer the farther away it is), then locks in front of the ship for up to <strong class="text-white">7 seconds</strong> (shown by a <strong class="text-white">CAPTURING</strong> then <strong class="text-white">HOLD</strong> timer bar). The UFO tries to line up outside the dashed <strong class="text-white">RELEASE ZONE</strong> boundary (<strong id="rulesReleaseZone" class="text-white">2 UFO lengths</strong> from the docks) with a <strong class="text-white">direct line of sight</strong> to the target dock (steering around wormholes, occupied docks, asteroids, rival UFOs, and other floating letters when possible), fly steadily in the same direction for at least <strong class="text-white">0.3–0.4 seconds</strong> to line up a straight shot (aim precision tightens progressively as more letters are docked, down to ~10° on the final letter), release the letter so inertia carries it in, and continue in that same direction for <strong class="text-white">0.1 seconds</strong> afterward (then either keep following to nudge it into the dock if helpful, or fly elsewhere if another target is more advantageous). If a UFO captures a letter while inside the release zone, it immediately boosts straight outside the zone first to get a better shot; once outside, if any part of the UFO or its captured letter touches the release zone again, the letter releases immediately. If not released within 7 seconds (or if struck by a rival UFO's missile or rammed by another UFO while unshielded, stunned, or hit by an asteroid—which also shatters any active shield!), the letter immediately releases in the direction the UFO was moving. If a captured letter touches a wormhole, it is ripped straight from the UFO's beam and teleported through (and if the UFO touches the wormhole, it goes through too). Flying letters, rocket-boosted letters, and occupied docks do not dislodge a captured letter. A <strong class="text-rose-300">shielded</strong> UFO's captured letter cannot be dislodged by missiles or rival UFO rams, only by an asteroid. After release, no UFO (including the one that released it) can capture that same letter with a beam for <span class="text-amber-300">2 seconds</span>—though UFOs may physically nudge it toward its dock during that time. Each UFO holds <strong class="text-white">5 beam shots</strong> and <strong class="text-white">5 missiles</strong> independently, each taking <span class="text-amber-300">3.5 seconds</span> to reload.</li>
                 <li><strong class="text-white">Letter Energy:</strong> Floating letters can be hit <strong class="text-rose-300">10 times</strong> before exploding and respawning from a random wormhole with reset energy.</li>
-                <li><strong class="text-white">Guided Missiles:</strong> UFOs occasionally fire color-matched homing guided missiles at rival UFOs within a <strong class="text-white">120° arc from the top of the dome</strong> (launching from the dome). Missiles fly <strong class="text-white">faster than any UFO</strong> (even powered up) for up to <span class="text-white">2 seconds</span> (exploding harmlessly if they miss or hit a docked letter, while passing through undocked letters). After <strong class="text-rose-300">3 hits</strong>, the target UFO is stunned for <span class="text-amber-300">5 seconds</span> (keeping its player color while flickering with dizzy stars and electric sparks).</li>
+                <li><strong class="text-white">Guided Missiles:</strong> UFOs occasionally fire color-matched homing guided missiles at rival UFOs within a <strong class="text-white">120° arc from the top of the dome</strong> (launching from the dome). A UFO carrying a captured letter cannot fire missiles unless it has an active <strong class="text-rose-300">shield</strong>. Missiles fly <strong class="text-white">faster than any UFO</strong> (even powered up) for up to <span class="text-white">2 seconds</span> (exploding harmlessly if they miss or hit a docked letter, while passing through undocked letters). After <strong class="text-rose-300">3 hits</strong>, the target UFO is stunned for <span class="text-amber-300">5 seconds</span> (keeping its player color while flickering with dizzy stars and electric sparks). If a <strong class="text-rose-300">stunned</strong> ship is struck by an asteroid or by a missile from <strong class="text-white">a different UFO</strong> (not the UFO that stunned it), it explodes and that player is out for the rest of the round!</li>
                 <li><strong class="text-white">Power-Ups:</strong> Three glowing pulsing capsules appear outside the release zone with a bright beacon flare and shockwaves (waiting at least <span class="text-amber-300">7 seconds</span> at the start of each round), respawning independently every <span class="text-amber-300">7 seconds</span> after their previous effect ends:
                     <ul class="list-disc pl-5 mt-1 space-y-1 text-slate-300">
-                        <li><strong class="text-rose-300">Light-Red Capsule (Shield):</strong> Restores <span class="text-emerald-300">full energy</span> immediately, clears any stun or reload, and grants a matching <span class="text-rose-300">7-second light-red shield</span> (immune to missile damage, <strong class="text-amber-300">2× bumping power vs. UFOs</strong>, captured letter cannot be dislodged by collisions), <span class="text-cyan-300">unlimited beams &amp; missiles</span> (firing beams every <span class="text-cyan-300">0.3 seconds</span>), and <span class="text-emerald-300">2× speed</span>.</li>
+                        <li><strong class="text-rose-300">Light-Red Capsule (Shield):</strong> Restores <span class="text-emerald-300">full energy</span> immediately, clears any stun or reload, and grants a matching <span class="text-rose-300">7-second light-red shield</span> (immune to missile damage, <strong class="text-amber-300">2× bumping power vs. UFOs</strong>, captured letter cannot be dislodged by rival missiles or UFO rams—though an asteroid will shatter the shield and dislodge it), <span class="text-cyan-300">unlimited beams &amp; missiles</span> (firing beams every <span class="text-cyan-300">0.3 seconds</span>), and <span class="text-emerald-300">2× speed</span>.</li>
                         <li><strong class="text-sky-300">Light-Blue Capsule (Auto-Dock):</strong> Gives the UFO <span class="text-sky-300">3 seconds</span> to hit a floating letter—a booster rocket attaches underneath that letter and flies it straight into its dock (earning the point, and preferring a <strong class="text-white">bonus letter</strong> when available). While charged, the UFO saves its shot for a nearby letter instead of firing missiles at rivals unless a missile can stun a competing rival with spare ammo.</li>
                         <li><strong class="text-slate-200">Silver Capsule (Nudge/Dislodge):</strong> Appears only when <span class="text-amber-300">1/3 or fewer of the letters are left</span> to be docked, and stays visible for <span class="text-amber-300">5 seconds</span> before disappearing if unclaimed. Gives the UFO <span class="text-slate-200">5 seconds</span> to bump a rival's docked letter out of place (removing the point it earned and launching it back into space <strong class="text-slate-200">2× harder</strong> than usual; it cannot be captured with a beam for <span class="text-amber-300">1 second</span> afterward). The UFO prioritizes targeting a letter belonging to the round leader—randomly choosing among tied leaders if there's a tie.</li>
                     </ul>
                     Unless a bonus letter is active (or a UFO is carrying a silver charge), UFOs prioritize chasing the <strong class="text-sky-300">blue capsule</strong> (<strong class="text-sky-300">2× priority</strong> over the <strong class="text-rose-300">red</strong> and <strong class="text-slate-200">silver</strong> capsules), steering around wormholes.
                 </li>
-                <li><strong class="text-white">Wormholes:</strong> Each round randomly spawns <strong class="text-white">1 wormhole</strong> outside the release zone. Any floating letter, UFO, or missile that enters it respawns at a random location on the screen outside the release zone with a bright spawn effect.</li>
-                <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It knocks flying letters and UFOs off course (dislodging an unshielded UFO's captured letter on contact), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
+                <li><strong class="text-white">Wormholes:</strong> Each round randomly spawns <strong class="text-white">1 wormhole</strong> outside the release zone. Any floating letter, UFO, missile, or asteroid that enters it respawns at a random location on the screen outside the release zone with a bright spawn effect. A captured letter that brushes a wormhole is ripped from the UFO and pulled through; if the UFO touches the wormhole as well, the ship goes through too.</li>
+                <li><strong class="text-white">Asteroids:</strong> Once in a while, a tumbling asteroid of random size and speed flies across the screen (entering from a random edge). It can pass through a wormhole to respawn elsewhere outside the release zone, knocks flying letters and UFOs off course (dislodging a captured letter and shattering any active shield on contact—and destroying a <strong class="text-rose-300">stunned</strong> ship for the rest of the round!), destroys missiles that hit it, and can bounce off docked letters or dislodge <strong class="text-white">1</strong>—or up to <strong class="text-amber-300">2 docked letters</strong>—depending on its size and speed (dislodged letters lose their points, reset energy, and lock beams for <span class="text-amber-300">1 second</span>).</li>
                 <li><strong class="text-white">Collisions &amp; Edges:</strong> Floating letters and UFOs wrap around opposite edges of the screen (UFOs carrying a captured letter can wrap across an edge when it gives a shorter path to line up their shot at the dock). Floating letters bounce off each other, docked letters, power-up capsules, and all UFOs (including stunned ones). Rocket-boosted auto-docking letters fly straight through to their dock. Colliding UFOs gently separate and drift apart.</li>
                 <li><strong class="text-white">Docks:</strong> UFOs can fly through empty docks and enter the <strong class="text-white">RELEASE ZONE</strong> freely (but if carrying a captured letter inside, they must fly outside first before taking their shot), and cannot stop or get stunned inside an empty dock (open docks always stay free—slowed or stunned UFOs are moved clear). UFOs cannot fly over docks that already contain a letter. Docked letters light up in the <strong class="text-white">color of the player who docked them</strong> (unclaimed letters stay neutral gray/white; a docked bonus letter adds a pulsing aura, dashed outer ring in their color, and <strong class="text-white">+3</strong> badge). Each flying letter is slightly drawn toward its matching empty dock, and both that pull and the gravitational pull from docked letters (proportional to the flying letter's speed) grow stronger as more letters are docked—shown by a glowing aura behind the dock row that shifts from cyan toward indigo/violet. When a docked letter is hit, it sways elastically and springs back (bumping an adjacent docked letter gently if it swings into it).</li>
                 <li><strong class="text-white">HUD &amp; Controls:</strong> The centered top scoreboard can use the full screen width (wrapping only when needed). Each player's tile shows their first initial (hover for full name), current round points, series wins (<strong>W</strong>—pulsing white for the current leader or tied leaders), total Championships won (<strong>C</strong>—kept across restarts), ammo/missile count (<strong>M</strong>), beam shots (<strong>B</strong>), and energy level (<strong>E</strong>), color-coded green/yellow/red by count. Bonus letters, shields (light red), stuns (rose), reloads (silver/white), silver nudges (<strong>NUDGE</strong>), and captured-letter holds (<strong>HOLD</strong>) display live timer bars. Click or tap near letters to give them a nudge, open <strong>Rules</strong>, or <strong>Pause</strong> anytime.</li>
@@ -306,6 +323,15 @@
         const useBeamsToggle = document.getElementById('useBeamsToggle');
         const gameSpeedInput = document.getElementById('gameSpeedInput');
         const gameSpeedLabel = document.getElementById('gameSpeedLabel');
+        const releaseZoneInput = document.getElementById('releaseZoneInput');
+        const releaseZoneLabel = document.getElementById('releaseZoneLabel');
+        const rulesReleaseZoneEl = document.getElementById('rulesReleaseZone');
+        const bestOfBtns = [
+            document.getElementById('bestOf3Btn'),
+            document.getElementById('bestOf5Btn'),
+            document.getElementById('bestOf7Btn'),
+            document.getElementById('bestOf11Btn')
+        ];
         const layoutRowBtn = document.getElementById('layoutRowBtn');
         const layoutCircleBtn = document.getElementById('layoutCircleBtn');
         const layoutTriBtn = document.getElementById('layoutTriBtn');
@@ -321,11 +347,12 @@
         let DOCK_LAYOUT_MODE = 'alternate'; // 'row' | 'circle' | 'triangle' | 'wavy' | 'alternate'
         let DOCK_LAYOUT = 'row'; // active round layout: 'row' | 'circle' | 'triangle' | 'wavy'
         let roundNumber = 0;
-        const WINS_TO_WIN_CHAMP = 4;
-        const MAX_SERIES_ROUNDS = 7;
+        let WINS_TO_WIN_CHAMP = 4;
+        let MAX_SERIES_ROUNDS = 7;
         let USE_BEAMS = true;
         const BASE_GAME_SPEED = 0.92; // baseline pace calibrated so 1.00× matches the previous 0.92× feel
         let GAME_SPEED = 1.0; // user-adjustable speed multiplier relative to BASE_GAME_SPEED
+        let RELEASE_ZONE_LENGTHS = 2.0; // open UFO lengths between UFO and dock edge (default 2.0 -> dockR + ufoR * 5)
         const MAX_PLAYERS = 8;
         const PLAYER_PALETTE = [
             { color: '#22d3ee', glow: 'rgba(34,211,238,0.65)', rgb: '34,211,238' },
@@ -353,6 +380,21 @@
 
         let width = window.innerWidth;
         let height = window.innerHeight;
+        let canvasDpr = 1;
+        let simTime = 0;
+        let simAccumulator = 0;
+        const FIXED_DT = 1 / 60;
+        const MAX_SUBSTEPS = 3;
+        const MAX_PARTICLES = 220;
+        const MAX_RIPPLES = 30;
+        let shakeIntensity = 0;
+        let shakeTimer = 0;
+        let shakeDuration = 0;
+        let impactFlashColor = '#ffffff';
+        let impactFlashAlpha = 0;
+        const starCanvas = document.createElement('canvas');
+        const starCtx = starCanvas.getContext('2d');
+        const glowSpriteCache = new Map();
         let gameStarted = false;
         let paused = true;
         let gameOver = false;
@@ -618,11 +660,11 @@
 
         dockWordInput.addEventListener('input', () => {
             const cleaned = sanitizeDockWord(dockWordInput.value);
-            if (cleaned.length >= 2) {
+            if (cleaned.length >= 3) {
                 addPlayerHint.textContent = '';
                 applyDockWord(cleaned);
             } else {
-                addPlayerHint.textContent = 'Dock word needs at least 2 letters or numbers.';
+                addPlayerHint.textContent = 'Dock word needs at least 3 letters or numbers.';
             }
         });
 
@@ -637,6 +679,60 @@
         gameSpeedInput.addEventListener('input', () => {
             applyGameSpeed(gameSpeedInput.value);
         });
+
+        function applyReleaseZone(rawVal, repositionWormholes = true) {
+            const parsed = parseFloat(rawVal);
+            const clamped = Number.isFinite(parsed) ? Math.max(0.5, Math.min(6, parsed)) : 2.0;
+            RELEASE_ZONE_LENGTHS = clamped;
+            const formatted = Number.isInteger(clamped) ? clamped.toFixed(1) : String(clamped);
+            if (releaseZoneLabel) releaseZoneLabel.textContent = `${formatted} ${clamped === 1 ? 'UFO' : 'UFOs'}`;
+            if (rulesReleaseZoneEl) {
+                const ruleText = Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(1);
+                rulesReleaseZoneEl.textContent = `${ruleText} UFO ${clamped === 1 ? 'length' : 'lengths'}`;
+            }
+            if (repositionWormholes && docks.length > 0) initWormholes();
+            return clamped;
+        }
+
+        releaseZoneInput.addEventListener('input', () => {
+            applyReleaseZone(releaseZoneInput.value, true);
+        });
+
+        function setMatchFormat(rawBestOf) {
+            const valid = [3, 5, 7, 11];
+            const bestOf = valid.includes(Number(rawBestOf)) ? Number(rawBestOf) : 7;
+            MAX_SERIES_ROUNDS = bestOf;
+            WINS_TO_WIN_CHAMP = Math.floor(bestOf / 2) + 1;
+            const activeCls = ['bg-cyan-500/25', 'text-cyan-200', 'border-cyan-400/50'];
+            const inactiveCls = ['text-slate-400', 'border-transparent', 'hover:text-slate-200'];
+            for (const btn of bestOfBtns) {
+                if (!btn) continue;
+                const active = Number(btn.dataset.bestOf) === bestOf;
+                btn.classList.remove(...activeCls, ...inactiveCls);
+                btn.classList.add(...(active ? activeCls : inactiveCls));
+            }
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = String(val);
+            };
+            setTxt('rulesBestOfSummary', bestOf);
+            setTxt('rulesWinsSummary', WINS_TO_WIN_CHAMP);
+            setTxt('rulesMaxSummary', bestOf);
+            setTxt('rulesBestOfTitle', bestOf);
+            setTxt('rulesBestOfDetail', bestOf);
+            setTxt('rulesWinsDetail', WINS_TO_WIN_CHAMP);
+            setTxt('rulesMaxDetail', bestOf);
+            setTxt('rulesWinsCap', WINS_TO_WIN_CHAMP);
+            if (seriesPhaseBadgeEl && !gameOver && !overtimeActive && !champTiebreak) {
+                renderSeriesStrip();
+            }
+            return bestOf;
+        }
+
+        for (const btn of bestOfBtns) {
+            if (!btn) continue;
+            btn.addEventListener('click', () => setMatchFormat(btn.dataset.bestOf));
+        }
 
         function setDockLayout(nextMode) {
             const validModes = ['row', 'circle', 'triangle', 'wavy', 'alternate'];
@@ -672,14 +768,15 @@
 
         startGameBtn.addEventListener('click', () => {
             const cleaned = sanitizeDockWord(dockWordInput.value);
-            if (cleaned.length < 2) {
-                addPlayerHint.textContent = 'Dock word needs at least 2 letters or numbers.';
+            if (cleaned.length < 3) {
+                addPlayerHint.textContent = 'Dock word needs at least 3 letters or numbers.';
                 dockWordInput.focus();
                 return;
             }
             dockWordInput.value = cleaned;
             applyDockWord(cleaned);
             gameSpeedInput.value = String(applyGameSpeed(gameSpeedInput.value));
+            releaseZoneInput.value = String(applyReleaseZone(releaseZoneInput.value, false));
             USE_BEAMS = useBeamsToggle.checked;
             gameStarted = true;
             paused = false;
@@ -749,6 +846,20 @@
         });
 
         // --- Initialization ---
+        function buildStarfieldCache() {
+            const dpr = canvasDpr || 1;
+            starCanvas.width = Math.max(1, Math.round(width * dpr));
+            starCanvas.height = Math.max(1, Math.round(height * dpr));
+            starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            starCtx.clearRect(0, 0, width, height);
+            for (const s of stars) {
+                starCtx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                starCtx.beginPath();
+                starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                starCtx.fill();
+            }
+        }
+
         function initStars() {
             stars.length = 0;
             const count = Math.min(180, Math.floor((width * height) / 7000));
@@ -761,6 +872,7 @@
                     speed: Math.random() * 0.4 + 0.1
                 });
             }
+            buildStarfieldCache();
         }
 
         function isClosedDockLayout() {
@@ -776,12 +888,16 @@
             return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
         }
 
+        function getReleaseZoneClearance(dockR, ufoR) {
+            return dockR + ufoR * (1 + RELEASE_ZONE_LENGTHS * 2);
+        }
+
         function getReleaseZoneParams() {
             const ufoR = ufos.length > 0 ? ufos[0].radius : Math.max(18, Math.min(24, Math.min(width, height) * 0.032));
             const dockR = docks.length > 0 ? docks[0].radius : 28;
             const cx = width / 2;
             const cy = height / 2;
-            const clearance = dockR + ufoR * 7; // 3 UFO lengths of open space between UFO and dock edge
+            const clearance = getReleaseZoneClearance(dockR, ufoR);
 
             if (DOCK_LAYOUT === 'circle') {
                 const ringR = docks.length > 0 ? (docks[0].ringR || Math.hypot(docks[0].baseX - cx, docks[0].baseY - cy)) : 110;
@@ -1351,12 +1467,18 @@
                     beamReloadDuration: 3.5,
                     hitsTaken: 0,
                     stunTimer: 0,
+                    stunnedBy: null,
                     powerUpTimer: 0,
                     autoDockTimer: 0,
                     dislodgeTimer: 0,
                     dislodgeTargetDockIndex: -1,
                     capturedLetterId: null,
                     captureTimer: 0,
+                    captureReelTimer: 0,
+                    captureReelDuration: 0,
+                    captureReelStartX: 0,
+                    captureReelStartY: 0,
+                    captureReelStartAngle: 0,
                     deliverySideY: 0,
                     deliverySideX: 0,
                     deliveryMode: 'align',
@@ -1418,23 +1540,30 @@
                 const energyLabel = String(energyRemaining);
 
                 const cacheKey = `${ammoLabel}|${ammoColor}|${beamLabel}|${beamColor}|${energyLabel}|${energyColor}`;
-                if (ufoHudCache[u.id] === cacheKey) continue;
-                ufoHudCache[u.id] = cacheKey;
+                let entry = ufoHudCache[u.id];
+                if (!entry || typeof entry === 'string') {
+                    entry = {
+                        key: '',
+                        ammoEl: document.getElementById(`ammo-${u.id}`),
+                        beamEl: document.getElementById(`beam-${u.id}`),
+                        energyEl: document.getElementById(`energy-${u.id}`)
+                    };
+                    ufoHudCache[u.id] = entry;
+                }
+                if (entry.key === cacheKey) continue;
+                entry.key = cacheKey;
 
-                const ammoTextEl = document.getElementById(`ammo-${u.id}`);
-                if (ammoTextEl) {
-                    ammoTextEl.textContent = ammoLabel;
-                    ammoTextEl.style.color = ammoColor;
+                if (entry.ammoEl) {
+                    entry.ammoEl.textContent = ammoLabel;
+                    entry.ammoEl.style.color = ammoColor;
                 }
-                const beamTextEl = document.getElementById(`beam-${u.id}`);
-                if (beamTextEl) {
-                    beamTextEl.textContent = beamLabel;
-                    beamTextEl.style.color = beamColor;
+                if (entry.beamEl) {
+                    entry.beamEl.textContent = beamLabel;
+                    entry.beamEl.style.color = beamColor;
                 }
-                const energyTextEl = document.getElementById(`energy-${u.id}`);
-                if (energyTextEl) {
-                    energyTextEl.textContent = energyLabel;
-                    energyTextEl.style.color = energyColor;
+                if (entry.energyEl) {
+                    entry.energyEl.textContent = energyLabel;
+                    entry.energyEl.style.color = energyColor;
                 }
             }
         }
@@ -1475,9 +1604,8 @@
             if (seriesPhaseBadgeEl) {
                 if (overtimeActive) {
                     const contenders = overtimeIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
-                    const bangs = (roundWord.match(/!+$/) || ['!'])[0];
                     seriesPhaseBadgeEl.className = `${badgeBase} bg-amber-500/25 text-amber-200 border-amber-300/80 tennis-badge-pulse`;
-                    seriesPhaseBadgeEl.textContent = contenders ? `TIEBREAK ${bangs} · ${contenders}` : `TIEBREAK ${bangs}`;
+                    seriesPhaseBadgeEl.textContent = contenders ? `TIEBREAK · ${contenders}` : 'TIEBREAK';
                 } else if (champTiebreak) {
                     const contenders = champTiebreakIds.filter((id) => activeIds.includes(id)).map(getPlayerInitial).join(' & ');
                     seriesPhaseBadgeEl.className = `${badgeBase} bg-rose-500/25 text-rose-200 border-rose-300/70 tennis-badge-pulse`;
@@ -1556,10 +1684,12 @@
                     wWrap.classList.toggle('leader-win-pulse', isLeader);
                 }
                 if (tile) {
-                    const inTB = tbSet !== null && tbSet.has(def.id);
+                    const ship = ufos.find((u) => u.id === def.id);
+                    const isElim = Boolean(ship && ship.eliminated);
+                    const inTB = tbSet !== null && tbSet.has(def.id) && !isElim;
                     const outOfTB = tbSet !== null && !tbSet.has(def.id);
                     tile.classList.toggle('tiebreak-contender', inTB);
-                    tile.style.opacity = outOfTB ? (overtimeActive ? '0.35' : '0.52') : '1';
+                    tile.style.opacity = isElim ? '0.35' : (outOfTB ? (overtimeActive ? '0.35' : '0.52') : '1');
                 }
             }
             renderSeriesStrip();
@@ -1575,7 +1705,7 @@
             }
             roundPhase = 'playing';
             roundElapsedTime = 0;
-            roundWord = WORD;
+            roundWord = champTiebreak ? 'TIE' : WORD;
             overtimeActive = false;
             overtimeIds = [];
             pendingTieWinners = [];
@@ -1596,12 +1726,18 @@
                 d.localVy = 0;
             }
             for (const def of UFO_DEFS) scores[def.id] = 0;
-            updateScoreboard();
             docks.length = 0;
             updateDockLayout();
             initWormholes();
             initLetters();
             initUFOs();
+            if (champTiebreak) {
+                const contenders = new Set(champTiebreakIds);
+                for (const u of ufos) {
+                    if (!contenders.has(u.id)) u.eliminated = true;
+                }
+            }
+            updateScoreboard();
         }
 
         function restartGame() {
@@ -1628,19 +1764,68 @@
         function resizeCanvas() {
             width = window.innerWidth;
             height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
+            canvasDpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.round(width * canvasDpr));
+            canvas.height = Math.max(1, Math.round(height * canvasDpr));
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
             initStars();
             updateDockLayout();
             initWormholes();
         }
         window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                lastTime = 0;
+                simAccumulator = 0;
+            }
+        });
 
         // --- Effects ---
+        function getGlowSprite(color) {
+            let sprite = glowSpriteCache.get(color);
+            if (sprite) return sprite;
+            const sz = 24;
+            sprite = document.createElement('canvas');
+            sprite.width = sz;
+            sprite.height = sz;
+            const sctx = sprite.getContext('2d');
+            const half = sz / 2;
+            const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.28, color);
+            grad.addColorStop(0.65, color);
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            sctx.globalAlpha = 0.92;
+            sctx.fillStyle = grad;
+            sctx.fillRect(0, 0, sz, sz);
+            if (glowSpriteCache.size > 48) glowSpriteCache.clear();
+            glowSpriteCache.set(color, sprite);
+            return sprite;
+        }
+
+        function triggerScreenShake(intensity, duration = 0.2) {
+            if (intensity >= shakeIntensity || shakeTimer <= 0) {
+                shakeIntensity = Math.min(7, intensity);
+                shakeDuration = Math.max(0.08, duration);
+                shakeTimer = shakeDuration;
+            }
+        }
+
+        function triggerImpactFlash(color, alpha = 0.08) {
+            impactFlashColor = color;
+            impactFlashAlpha = Math.max(impactFlashAlpha, Math.min(0.16, alpha));
+        }
+
         function spawnParticles(x, y, color, count = 12, speed = 150) {
             for (let i = 0; i < count; i++) {
+                if (particles.length >= MAX_PARTICLES) {
+                    particles.shift();
+                }
                 const a = Math.random() * Math.PI * 2;
                 const s = (0.3 + Math.random() * 0.7) * speed;
+                const life = 0.35 + Math.random() * 0.4;
                 particles.push({
                     x,
                     y,
@@ -1648,13 +1833,16 @@
                     vy: Math.sin(a) * s,
                     size: 2 + Math.random() * 3,
                     color,
-                    life: 0.35 + Math.random() * 0.4,
-                    maxLife: 0.75
+                    life,
+                    maxLife: life
                 });
             }
         }
 
         function spawnRipple(x, y, maxRadius, color) {
+            if (ripples.length >= MAX_RIPPLES) {
+                ripples.shift();
+            }
             ripples.push({
                 x,
                 y,
@@ -2020,6 +2208,8 @@
                 champSubTextEl.textContent = `${headlineSub} • Series ${winsLine} • Champs ${champsLine}`;
             }
             updateScoreboard();
+            triggerScreenShake(3.0, 0.25);
+            triggerImpactFlash('#ffffff', 0.1);
             gameOverModal.classList.remove('hidden');
         }
 
@@ -2036,89 +2226,31 @@
             overtimeActive = true;
             overtimeIds = tied.slice();
 
-            // Remove players who are not part of the tie from the arena
+            // Replace the word with 'TIE' and let only the tied players play a normal 3-letter round
+            roundWord = 'TIE';
+            roundElapsedTime = 0;
+            beams.length = 0;
+            missiles.length = 0;
+            powerUps.length = 0;
+            asteroids.length = 0;
+            asteroidSpawnTimer = 9 + Math.random() * 9;
+            powerUpSpawnTimer = 0;
+            bluePowerUpSpawnTimer = 0;
+            silverPowerUpSpawnTimer = 0;
+            for (const k of Object.keys(ufoStuckTimers)) delete ufoStuckTimers[k];
+            for (const def of UFO_DEFS) scores[def.id] = 0;
+
+            docks.length = 0;
+            updateDockLayout();
+            initWormholes();
+            initLetters();
+            initUFOs();
+
             for (const u of ufos) {
                 if (!survivors.has(u.id)) {
-                    if (!u.eliminated) {
-                        spawnRipple(u.x, u.y, u.radius * 3.0, u.color);
-                        spawnParticles(u.x, u.y, u.color, 18, 165);
-                    }
                     u.eliminated = true;
-                    u.capturedLetterId = null;
-                    u.stunTimer = 0;
-                    u.powerUpTimer = 0;
-                    u.autoDockTimer = 0;
-                    u.dislodgeTimer = 0;
-                    u.dislodgeTargetDockIndex = -1;
-                    u.vx = 0;
-                    u.vy = 0;
                 }
             }
-            // Clear any missiles owned by or targeting eliminated players
-            for (let i = missiles.length - 1; i >= 0; i--) {
-                const m = missiles[i];
-                if (!survivors.has(m.ownerId) || !survivors.has(m.targetId)) {
-                    missiles.splice(i, 1);
-                }
-            }
-            beams.length = 0;
-            for (const k of Object.keys(ufoStuckTimers)) delete ufoStuckTimers[k];
-
-            // Append a new '!' dock while preserving all existing docked letters
-            roundWord = (roundWord || WORD) + '!';
-            docks.push({
-                index: docks.length,
-                char: '!',
-                baseX: width / 2,
-                baseY: height / 2,
-                ringR: docks[0] ? docks[0].ringR : 0,
-                triVerts: docks[0] ? docks[0].triVerts : null,
-                localX: 0,
-                localY: 0,
-                localVx: 0,
-                localVy: 0,
-                x: width / 2,
-                y: height / 2,
-                radius: docks[0] ? docks[0].radius : 28,
-                occupiedBy: null,
-                isTiebreaker: true
-            });
-            updateDockLayout();
-
-            const letterR = Math.max(18, Math.min(28, docks[0].radius * 0.85));
-            for (const l of letters) l.radius = letterR;
-
-            const nextId = letters.reduce((maxId, l) => Math.max(maxId, l.id), -1) + 1;
-            const spawn = pickRandomWormholeExit(letterR + 10, wormholes[0] || null);
-            const angToCenter = Math.atan2(height / 2 - spawn.y, width / 2 - spawn.x) + (Math.random() - 0.5) * 1.1;
-            const launchSpd = 95 + Math.random() * 55;
-            letters.push({
-                id: nextId,
-                char: '!',
-                x: spawn.x,
-                y: spawn.y,
-                vx: Math.cos(angToCenter) * launchSpd,
-                vy: Math.sin(angToCenter) * launchSpd,
-                radius: letterR,
-                docked: false,
-                dockIndex: -1,
-                dockCooldown: 0.7,
-                wormholeCooldown: 0.4,
-                angle: (Math.random() - 0.5) * 0.6,
-                omega: (Math.random() - 0.5) * 3.0,
-                beamLockTimer: 0,
-                beamLockOwner: null,
-                lastHitBy: null,
-                isBonus: false,
-                isTiebreaker: true,
-                autoDockTargetIndex: -1,
-                capturedBy: null,
-                hitCount: 0,
-                hits: makeEmptyHits()
-            });
-            spawnRipple(spawn.x, spawn.y, 96, '#fbbf24');
-            spawnRipple(spawn.x, spawn.y, 58, '#ffffff');
-            spawnParticles(spawn.x, spawn.y, '#fbbf24', 20, 170);
 
             winnerBanner.classList.add('hidden');
             roundPhase = 'playing';
@@ -2146,12 +2278,12 @@
                 roundTimer = 2.2;
                 if (champTiebreak) {
                     if (winnerEyebrow) winnerEyebrow.textContent = 'Championship Tiebreak';
-                    winnerText.textContent = alreadyInOT ? 'Another Tie!' : 'Sudden-Death Tie!';
-                    winnerSub.textContent = `${winnerNames} tied — adding "${alreadyInOT ? 'another !' : '!'}" for the title!`;
+                    winnerText.textContent = alreadyInOT ? 'Still Tied!' : 'Sudden-Death Tie!';
+                    winnerSub.textContent = `${winnerNames} tied — playing "TIE" for the title!`;
                 } else {
                     if (winnerEyebrow) winnerEyebrow.textContent = 'Round Tie';
                     winnerText.textContent = alreadyInOT ? 'Still Tied!' : 'Tie Breaker!';
-                    winnerSub.textContent = `${winnerNames} tied — ${alreadyInOT ? 'adding another "!"!' : 'removing others & adding "!"!'}`;
+                    winnerSub.textContent = `${winnerNames} tied — ${alreadyInOT ? 'replaying "TIE"!' : 'removing others & playing "TIE"!'}`;
                 }
                 updateScoreboard();
                 winnerBanner.classList.remove('hidden');
@@ -2211,7 +2343,7 @@
 
             if (winnerEyebrow) winnerEyebrow.textContent = `Round ${completedRoundNum} Complete`;
             winnerText.textContent = `${wName} Wins Round ${completedRoundNum}!`;
-            winnerSub.textContent = `Wins ${formatCompactWinsScore(ids)} • Champs ${formatCompactChampsScore(ids)}`;
+            winnerSub.textContent = 'Next round launching shortly...';
             updateScoreboard();
             winnerBanner.classList.remove('hidden');
         }
@@ -2242,6 +2374,28 @@
             return false;
         }
 
+        function isDeliveryLaneClear(x1, y1, x2, y2, pad = 2, ignoreUfoId = null, ignoreLetterId = null) {
+            if (isShotBlockedByDockOrWormhole(x1, y1, x2, y2, pad)) return false;
+            for (const a of asteroids) {
+                if (segmentHitsCircle(x1, y1, x2, y2, a.x, a.y, a.radius + pad)) {
+                    return false;
+                }
+            }
+            for (const l of letters) {
+                if (l.docked || l.id === ignoreLetterId) continue;
+                if (segmentHitsCircle(x1, y1, x2, y2, l.x, l.y, l.radius + pad)) {
+                    return false;
+                }
+            }
+            for (const other of ufos) {
+                if (other.eliminated || other.id === ignoreUfoId) continue;
+                if (segmentHitsCircle(x1, y1, x2, y2, other.x, other.y, other.radius + pad)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         function pickDislodgeTargetDock(ufo) {
             const rivalDocks = docks.filter(
                 (d) => d.occupiedBy && d.occupiedBy.lastHitBy && d.occupiedBy.lastHitBy !== ufo.id
@@ -2259,11 +2413,52 @@
             return leaderDocks[Math.floor(Math.random() * leaderDocks.length)];
         }
 
+        function destroyUFO(u, reasonColor = '#fb923c') {
+            if (!u || u.eliminated) return;
+            if (u.capturedLetterId !== null) {
+                releaseCapturedLetter(u, 1.0, false);
+            }
+            u.eliminated = true;
+            u.stunTimer = 0;
+            u.stunnedBy = null;
+            u.hitsTaken = 0;
+            u.powerUpTimer = 0;
+            u.autoDockTimer = 0;
+            u.dislodgeTimer = 0;
+            u.dislodgeTargetDockIndex = -1;
+            u.postReleaseTimer = 0;
+            u.vx = 0;
+            u.vy = 0;
+
+            spawnRipple(u.x, u.y, u.radius * 3.8, reasonColor);
+            spawnRipple(u.x, u.y, u.radius * 2.6, '#fb7185');
+            spawnRipple(u.x, u.y, u.radius * 1.6, '#ffffff');
+            spawnParticles(u.x, u.y, u.color, 22, 220);
+            spawnParticles(u.x, u.y, '#fb923c', 18, 210);
+            spawnParticles(u.x, u.y, '#fde047', 12, 180);
+            triggerScreenShake(5.5, 0.28);
+            triggerImpactFlash(reasonColor, 0.12);
+
+            for (const k of Object.keys(ufoStuckTimers)) {
+                if (k.includes(u.id)) delete ufoStuckTimers[k];
+            }
+            for (let mi = missiles.length - 1; mi >= 0; mi--) {
+                if (missiles[mi].targetId === u.id) missiles.splice(mi, 1);
+            }
+            if (roundPhase === 'playing' && !gameOver && ufos.length > 0 && ufos.every((ship) => ship.eliminated)) {
+                roundPhase = 'round_ending';
+                roundTimer = 1.2;
+            }
+            updateScoreboard();
+        }
+
         function releaseCapturedLetter(u, boost = 1.0, lockCoast = false) {
             if (u.capturedLetterId === null) return null;
             const cl = letters.find((l) => l.id === u.capturedLetterId) || null;
             u.capturedLetterId = null;
             u.captureTimer = 0;
+            u.captureReelTimer = 0;
+            u.captureReelDuration = 0;
             u.deliverySideY = 0;
             u.deliverySideX = 0;
             u.deliveryMode = 'align';
@@ -2481,6 +2676,7 @@
                     u.postReleaseTimer = 0;
                     if (u.capturedLetterId !== null) releaseCapturedLetter(u, 1.0, false);
                     u.stunTimer = Math.max(0, u.stunTimer - dt);
+                    if (u.stunTimer === 0) u.stunnedBy = null;
                     if (roundPhase !== 'playing' || gameOver) {
                         u.vx *= Math.pow(0.05, dt);
                         u.vy *= Math.pow(0.05, dt);
@@ -2691,7 +2887,7 @@
                         } else {
                         const dockR = docks[0] ? docks[0].radius : 28;
                         const padY = u.radius + heldLetter.radius + 26;
-                        const minReleaseDist = dock.radius + u.radius * 7; // 3 UFO lengths of open space between UFO and dock edge
+                        const minReleaseDist = getReleaseZoneClearance(dock.radius, u.radius);
                         const extraRunway = isPowered ? 65 : 0; // fast shielded UFOs need extra turning room
                         const stageDist = minReleaseDist + 145 + extraRunway;
                         const padX = u.radius + heldLetter.radius + 26;
@@ -2718,17 +2914,45 @@
                                     : candB;
                             }
                         }
-                        // If a wormhole or occupied dock sits between the staging spot and the dock, shift sideways to get a clear shot
+                        // Strive for a staging spot with a direct line of sight (avoiding wormholes, occupied docks, asteroids, rivals, and floating letters)
                         const enterClearPad = heldLetter.radius * 0.65;
                         const stayClearPad = 2;
-                        if (isShotBlockedByDockOrWormhole(stageX, stageY, dock.x, dock.y, enterClearPad)) {
-                            const offsets = [sideX * 130, -sideX * 130, sideX * 210, -sideX * 210];
-                            for (const ox of offsets) {
-                                const candX = Math.max(padX, Math.min(width - padX, dock.x + ox));
-                                if (!isShotBlockedByDockOrWormhole(candX, stageY, dock.x, dock.y, enterClearPad)) {
-                                    stageX = candX;
-                                    break;
+                        const lanePad = heldLetter.radius * 0.35;
+                        if (!isDeliveryLaneClear(stageX, stageY, dock.x, dock.y, lanePad, u.id, heldLetter.id)) {
+                            const candidates = [];
+                            if (isClosedDockLayout()) {
+                                const baseAng = Math.atan2(dock.y - height / 2, dock.x - width / 2);
+                                const angleOffsets = [0.45, -0.45, 0.9, -0.9, 1.35, -1.35];
+                                for (const da of angleOffsets) {
+                                    const ang = baseAng + da;
+                                    candidates.push({
+                                        x: Math.max(padX, Math.min(width - padX, dock.x + Math.cos(ang) * stageDist)),
+                                        y: Math.max(padY, Math.min(height - padY, dock.y + Math.sin(ang) * stageDist))
+                                    });
                                 }
+                            } else {
+                                const offsets = [sideX * 130, -sideX * 130, sideX * 220, -sideX * 220, sideX * 300, -sideX * 300];
+                                for (const ox of offsets) {
+                                    candidates.push({
+                                        x: Math.max(padX, Math.min(width - padX, dock.x + ox)),
+                                        y: stageY
+                                    });
+                                }
+                            }
+                            let chosen = candidates.find(
+                                (c) => Math.hypot(c.x - dock.x, c.y - dock.y) >= minReleaseDist + 16
+                                    && isDeliveryLaneClear(c.x, c.y, dock.x, dock.y, lanePad, u.id, heldLetter.id)
+                            );
+                            if (!chosen) {
+                                // Fallback: at least clear of static wormholes & occupied docks
+                                chosen = candidates.find(
+                                    (c) => Math.hypot(c.x - dock.x, c.y - dock.y) >= minReleaseDist + 16
+                                        && !isShotBlockedByDockOrWormhole(c.x, c.y, dock.x, dock.y, enterClearPad)
+                                );
+                            }
+                            if (chosen) {
+                                stageX = chosen.x;
+                                stageY = chosen.y;
                             }
                         }
                         const rowBandHalf = dockR + u.radius + heldLetter.radius + 32;
@@ -2920,6 +3144,8 @@
                             exploded = true;
                             spawnParticles(targetLetter.x, targetLetter.y, '#fb7185', 22, 190);
                             spawnRipple(targetLetter.x, targetLetter.y, 75, '#fb7185');
+                            triggerScreenShake(4.0, 0.2);
+                            triggerImpactFlash('#fb7185', 0.08);
 
                             let newX, newY;
                             if (wormholes.length > 0) {
@@ -2956,9 +3182,20 @@
                         }
 
                         if (!triggeredAutoDock && !exploded) {
-                            // Capture the letter and lock it to the front of the ship for up to 7 seconds
+                            // Capture the letter: reel it in along the beam (longer for farther grabs) before starting the 7s HOLD timer
+                            const capHoldDist = u.radius + targetLetter.radius + 10;
+                            const capDist = Math.hypot(targetLetter.x - u.x, targetLetter.y - u.y);
+                            const extraDist = Math.max(0, capDist - capHoldDist);
+                            const normDist = extraDist / 400;
+                            const reelDuration = Math.min(2.6, 0.35 + normDist * 1.15 + normDist * normDist * 0.75);
+
                             u.capturedLetterId = targetLetter.id;
                             u.captureTimer = 7.0;
+                            u.captureReelTimer = reelDuration;
+                            u.captureReelDuration = reelDuration;
+                            u.captureReelStartX = targetLetter.x - u.x;
+                            u.captureReelStartY = targetLetter.y - u.y;
+                            u.captureReelStartAngle = targetLetter.angle || 0;
                             u.steadyDirTimer = 0;
                             u.steadyDirX = 0;
                             u.steadyDirY = 0;
@@ -2977,7 +3214,9 @@
                             targetLetter.vy = u.vy;
                             targetLetter.omega = 0;
                             heldLetter = targetLetter;
-                            spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 1.9, u.color);
+                            spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 2.5, u.color);
+                            spawnRipple(targetLetter.x, targetLetter.y, targetLetter.radius * 1.65, '#ffffff');
+                            spawnParticles(targetLetter.x, targetLetter.y, u.color, 12, 130);
                         }
 
                         if (!isPowered) {
@@ -2996,7 +3235,7 @@
                 const letterNear = Boolean(
                     targetLetter && Math.hypot(targetLetter.x - u.x, targetLetter.y - u.y) <= maxBeamReach
                 );
-                const canFireMissile = (isPowered || (u.reloadTimer <= 0 && u.ammo > 0)) && u.missileCooldown <= 0;
+                const canFireMissile = (isPowered || (u.reloadTimer <= 0 && u.ammo > 0 && u.capturedLetterId === null)) && u.missileCooldown <= 0;
                 if (canFireMissile && Math.random() < (isPowered ? 0.08 : 0.03)) {
                     const mTilt = u.tilt || 0;
                     const mDomeDirX = Math.sin(mTilt);
@@ -3005,7 +3244,7 @@
                     const mDomeOriginY = u.y + mDomeDirY * (u.radius * 0.38);
                     const missileMaxHalfAngleCos = Math.cos((60 * Math.PI) / 180);
                     const rivals = ufos.filter((other) => {
-                        if (other.eliminated || other.id === u.id || other.stunTimer > 0) return false;
+                        if (other.eliminated || other.id === u.id || (other.stunTimer > 0 && other.stunnedBy === u.id)) return false;
                         const rx = other.x - u.x;
                         const ry = other.y - u.y;
                         const rDist = Math.hypot(rx, ry) || 1;
@@ -3075,8 +3314,16 @@
                         const wh = wormholes[wi];
                         if (Math.hypot(u.x - wh.x, u.y - wh.y) < wh.radius + u.radius * 0.3) {
                             if (u.capturedLetterId !== null) {
-                                releaseCapturedLetter(u, 1.0);
+                                const ripped = releaseCapturedLetter(u, 1.0, false);
                                 heldLetter = null;
+                                if (ripped && !ripped.docked) {
+                                    const lDest = pickRandomWormholeExit(ripped.radius, wh);
+                                    spawnParticles(wh.x, wh.y, '#e0f2fe', 10, 115);
+                                    ripped.x = lDest.x;
+                                    ripped.y = lDest.y;
+                                    ripped.wormholeCooldown = 1.5;
+                                    spawnWormholeRespawnEffect(lDest.x, lDest.y, '#38bdf8', 1.0);
+                                }
                             }
                             const dest = pickRandomWormholeExit(u.radius, wh);
                             wh.pulse = Math.PI;
@@ -3150,12 +3397,6 @@
                             continue;
                         }
 
-                        if (heldLetter && !isPowered) {
-                            // Any collision with an occupied dock immediately releases the captured letter (unless shielded)
-                            releaseCapturedLetter(u, 1.0);
-                            heldLetter = null;
-                        }
-
                         const dot = u.vx * nx + u.vy * ny;
                         if (dot < 0) {
                             nudgeDockRow(nx * dot * 0.34, ny * dot * 0.34, d);
@@ -3168,19 +3409,79 @@
                 // Active UFOs can fly through empty docks, but cannot stop or hover inside them
                 keepUFOClearOfEmptyDocks(u, dt, false);
 
-                // Update locked position & release logic for any letter held in this UFO's capture beam
+                // Update locked/reeling position & release logic for any letter held in this UFO's capture beam
                 if (heldLetter && u.capturedLetterId === heldLetter.id) {
-                    u.captureTimer = Math.max(0, u.captureTimer - dt);
                     const cTilt = u.tilt || 0;
                     const cDomeX = Math.sin(cTilt);
                     const cDomeY = -Math.cos(cTilt);
                     const holdDist = u.radius + heldLetter.radius + 10;
-                    heldLetter.x = u.x + cDomeX * holdDist;
-                    heldLetter.y = u.y + cDomeY * holdDist;
-                    heldLetter.vx = u.vx;
-                    heldLetter.vy = u.vy;
-                    heldLetter.angle = cTilt;
-                    heldLetter.omega = 0;
+                    const holdX = u.x + cDomeX * holdDist;
+                    const holdY = u.y + cDomeY * holdDist;
+                    const isReeling = (u.captureReelTimer || 0) > 0;
+
+                    if (isReeling) {
+                        u.captureReelTimer = Math.max(0, u.captureReelTimer - dt);
+                        const dur = u.captureReelDuration || 0.35;
+                        const t = Math.max(0, Math.min(1, 1 - u.captureReelTimer / dur));
+                        const ease = 1 - Math.pow(1 - t, 2.2);
+                        heldLetter.x = (u.x + (u.captureReelStartX || 0)) * (1 - ease) + holdX * ease;
+                        heldLetter.y = (u.y + (u.captureReelStartY || 0)) * (1 - ease) + holdY * ease;
+                        heldLetter.vx = u.vx;
+                        heldLetter.vy = u.vy;
+                        let aDiff = cTilt - (u.captureReelStartAngle || 0);
+                        while (aDiff > Math.PI) aDiff -= Math.PI * 2;
+                        while (aDiff < -Math.PI) aDiff += Math.PI * 2;
+                        heldLetter.angle = (u.captureReelStartAngle || 0) + aDiff * ease;
+                        heldLetter.omega = 0;
+                        // Subtle sparks streaming off the letter as the beam pulls it in
+                        if (Math.random() < dt * 14) {
+                            spawnParticles(heldLetter.x, heldLetter.y, u.color, 1, 70);
+                        }
+                        if (u.captureReelTimer === 0) {
+                            // Crisp lock-in pulse once the letter reaches the front of the dome
+                            const nowInZone = circleTouchesReleaseZone(u.x, u.y, u.radius)
+                                || circleTouchesReleaseZone(holdX, holdY, heldLetter.radius);
+                            u.leftReleaseZone = !nowInZone;
+                            spawnRipple(holdX, holdY, heldLetter.radius * 1.9, u.color);
+                            spawnRipple(holdX, holdY, heldLetter.radius * 1.25, '#ffffff');
+                            spawnParticles(holdX, holdY, '#ffffff', 6, 80);
+                        }
+                    } else {
+                        u.captureTimer = Math.max(0, u.captureTimer - dt);
+                        heldLetter.x = holdX;
+                        heldLetter.y = holdY;
+                        heldLetter.vx = u.vx;
+                        heldLetter.vy = u.vy;
+                        heldLetter.angle = cTilt;
+                        heldLetter.omega = 0;
+                    }
+
+                    // If the captured letter touches a wormhole, rip it from the UFO and pull it through
+                    let rippedByWormhole = false;
+                    if (heldLetter.wormholeCooldown <= 0 && wormholes.length > 0) {
+                        for (let wi = 0; wi < wormholes.length; wi++) {
+                            const wh = wormholes[wi];
+                            if (Math.hypot(heldLetter.x - wh.x, heldLetter.y - wh.y) < wh.radius + heldLetter.radius * 0.25) {
+                                const ripped = releaseCapturedLetter(u, 1.0, false);
+                                heldLetter = null;
+                                if (ripped && !ripped.docked) {
+                                    const lDest = pickRandomWormholeExit(ripped.radius, wh);
+                                    wh.pulse = Math.PI;
+                                    spawnRipple(wh.x, wh.y, wh.radius * 1.7, '#c084fc');
+                                    spawnParticles(wh.x, wh.y, '#e0f2fe', 12, 125);
+                                    ripped.x = lDest.x;
+                                    ripped.y = lDest.y;
+                                    ripped.wormholeCooldown = 1.5;
+                                    spawnWormholeRespawnEffect(lDest.x, lDest.y, '#38bdf8', 1.0);
+                                }
+                                rippedByWormhole = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (rippedByWormhole) continue;
+                    // Do not start alignment/release checks until the letter finishes reeling in
+                    if (isReeling) continue;
 
                     const dock = findAvailableDockFor(heldLetter.char, u.x, u.y);
                     const uSpd = Math.hypot(u.vx, u.vy);
@@ -3201,7 +3502,7 @@
                     if (!dock || u.captureTimer <= 0) {
                         releaseCapturedLetter(u, 1.0, true);
                     } else {
-                        const minReleaseDist = dock.radius + u.radius * 7; // at least 3 UFO lengths of open space between UFO and dock edge
+                        const minReleaseDist = getReleaseZoneClearance(dock.radius, u.radius);
                         const uDockDist = Math.hypot(dock.x - u.x, dock.y - u.y);
                         const dx = dock.x - heldLetter.x;
                         const dy = dock.y - heldLetter.y;
@@ -3211,6 +3512,16 @@
                         const releaseRange = isPowered ? 480 : 400;
                         const touchesZone = circleTouchesReleaseZone(u.x, u.y, u.radius)
                             || circleTouchesReleaseZone(heldLetter.x, heldLetter.y, heldLetter.radius);
+                        // Tighten release aim progressively as more letters are docked (relaxing to baseline in the final 1.2s)
+                        const dockedCountNow = docks.reduce((acc, d) => acc + (d.occupiedBy ? 1 : 0), 0);
+                        const roundProgress = docks.length > 1 ? Math.min(1, dockedCountNow / (docks.length - 1)) : 0;
+                        const tightScale = u.captureTimer > 1.2 ? roundProgress : 0;
+                        const reqVelAlign = 0.92 + tightScale * 0.065; // 0.92 (~23°) -> 0.985 (~10°)
+                        const reqDomeAlign = 0.88 + tightScale * 0.09; // 0.88 (~28°) -> 0.97 (~14°)
+                        const reqSteadyTime = 0.3 + tightScale * 0.1;  // 0.30s -> 0.40s
+                        const directShotClear = u.captureTimer > 1.2
+                            ? isDeliveryLaneClear(heldLetter.x, heldLetter.y, dock.x, dock.y, heldLetter.radius * 0.25, u.id, heldLetter.id)
+                            : !isShotBlockedByDockOrWormhole(heldLetter.x, heldLetter.y, dock.x, dock.y, heldLetter.radius * 0.25);
                         if (!u.leftReleaseZone) {
                             // Captured inside the release zone: keep holding while flying outside for a better shot
                             if (!touchesZone) {
@@ -3220,12 +3531,12 @@
                             // Once outside, touching the release zone again releases the letter immediately
                             releaseCapturedLetter(u, velAlign >= 0.5 ? 1.15 : 1.0, true);
                         } else if (
-                            (u.steadyDirTimer || 0) >= 0.3 &&
+                            (u.steadyDirTimer || 0) >= reqSteadyTime &&
                             uSpd >= 110 &&
-                            velAlign >= 0.92 &&
-                            domeAlign >= 0.88 &&
+                            velAlign >= reqVelAlign &&
+                            domeAlign >= reqDomeAlign &&
                             dockDist <= releaseRange &&
-                            !isShotBlockedByDockOrWormhole(heldLetter.x, heldLetter.y, dock.x, dock.y, heldLetter.radius * 0.25)
+                            directShotClear
                         ) {
                             releaseCapturedLetter(u, 1.15, true);
                         }
@@ -3234,8 +3545,7 @@
 
             }
 
-            // Floating letters (including rocket-boosted auto-docking letters) colliding with a UFO drop any captured letter;
-            // normal floating letters also bounce off all UFOs (including stunned UFOs)
+            // Floating letters bounce off all UFOs (including stunned UFOs); rocket-boosted letters fly straight through
             for (const u of ufos) {
                 if (u.eliminated) continue;
                 for (const l of letters) {
@@ -3245,9 +3555,6 @@
                     const dist = Math.hypot(dx, dy) || 0.001;
                     const minDist = l.radius + u.radius;
                     if (dist < minDist) {
-                        if (u.capturedLetterId !== null && u.powerUpTimer <= 0) {
-                            releaseCapturedLetter(u, 1.0);
-                        }
                         if (l.autoDockTargetIndex >= 0) continue; // rocket-boosted letters fly straight through to their dock
                         const nx = dx / dist;
                         const ny = dy / dist;
@@ -3392,6 +3699,16 @@
                     m.vy = (m.vy / spd) * missileSpeed;
 
                     if (dist < target.radius + 8) {
+                        if (target.stunTimer > 0) {
+                            missiles.splice(i, 1);
+                            if (m.ownerId !== target.stunnedBy) {
+                                destroyUFO(target, '#fb7185');
+                            } else {
+                                spawnParticles(m.x, m.y, '#fb923c', 10, 120);
+                                spawnRipple(m.x, m.y, 38, '#fb923c');
+                            }
+                            continue;
+                        }
                         if (target.powerUpTimer > 0) {
                             // Shield blocks all missile damage and keeps any captured letter locked
                             spawnParticles(m.x, m.y, '#38bdf8', 10, 120);
@@ -3399,7 +3716,7 @@
                             missiles.splice(i, 1);
                             continue;
                         }
-                        if (target.capturedLetterId !== null) {
+                        if (target.capturedLetterId !== null && m.ownerId !== target.id) {
                             releaseCapturedLetter(target, 1.0);
                         }
                         target.hitsTaken += 1;
@@ -3408,7 +3725,10 @@
                         if (target.hitsTaken >= 3) {
                             target.hitsTaken = 0;
                             target.stunTimer = 5.0;
+                            target.stunnedBy = m.ownerId;
                             spawnRipple(target.x, target.y, 70, '#fbbf24');
+                            triggerScreenShake(3.5, 0.18);
+                            triggerImpactFlash('#fbbf24', 0.07);
                         }
                         missiles.splice(i, 1);
                         continue;
@@ -3420,6 +3740,19 @@
                 m.y += m.vy * dt;
                 m.trail.push({ x: m.x, y: m.y });
                 if (m.trail.length > 10) m.trail.shift();
+
+                // Any stray missile from another UFO (not the stunner) hitting a stunned ship also destroys it for the round
+                let hitStunnedOther = false;
+                for (const other of ufos) {
+                    if (other.eliminated || other.stunTimer <= 0 || other.id === m.ownerId || other.id === m.targetId || other.stunnedBy === m.ownerId) continue;
+                    if (Math.hypot(other.x - m.x, other.y - m.y) < other.radius + 8) {
+                        missiles.splice(i, 1);
+                        destroyUFO(other, '#fb7185');
+                        hitStunnedOther = true;
+                        break;
+                    }
+                }
+                if (hitStunnedOther) continue;
 
                 // Teleport missile to a random spot outside the release zone when entering a wormhole
                 if (m.wormholeCooldown <= 0 && wormholes.length > 0) {
@@ -3554,6 +3887,7 @@
                 maxDislodge,
                 dislodgedCount: 0,
                 hitDockIndices: new Set(),
+                wormholeCooldown: 0,
                 angle: Math.random() * Math.PI * 2,
                 omega: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 1.4),
                 verts,
@@ -3575,6 +3909,27 @@
                 a.x += a.vx * dt;
                 a.y += a.vy * dt;
                 a.angle += a.omega * dt;
+                if (a.wormholeCooldown > 0) a.wormholeCooldown = Math.max(0, a.wormholeCooldown - dt);
+
+                // Teleport asteroid to a random spot outside the release zone when passing over a wormhole
+                if (a.wormholeCooldown <= 0 && wormholes.length > 0) {
+                    for (let wi = 0; wi < wormholes.length; wi++) {
+                        const wh = wormholes[wi];
+                        if (Math.hypot(a.x - wh.x, a.y - wh.y) < wh.radius + a.radius * 0.55) {
+                            const dest = pickRandomWormholeExit(a.radius, wh);
+                            wh.pulse = Math.PI;
+                            spawnRipple(wh.x, wh.y, wh.radius * 1.6, '#c084fc');
+                            spawnParticles(wh.x, wh.y, '#cbd5e1', 10, 120);
+
+                            a.x = dest.x;
+                            a.y = dest.y;
+                            a.wormholeCooldown = 0.8;
+                            a.hitDockIndices.clear();
+                            spawnWormholeRespawnEffect(dest.x, dest.y, '#cbd5e1', Math.min(1.5, a.radius / 26));
+                            break;
+                        }
+                    }
+                }
 
                 // Disrupt flying letters
                 for (const l of letters) {
@@ -3604,7 +3959,7 @@
                     }
                 }
 
-                // Disrupt UFOs (releasing captured letters if unshielded)
+                // Disrupt UFOs: asteroids always dislodge captured letters and shatter active shields
                 for (const u of ufos) {
                     if (u.eliminated) continue;
                     const dx = u.x - a.x;
@@ -3612,8 +3967,21 @@
                     const dist = Math.hypot(dx, dy) || 0.001;
                     const minDist = a.radius + u.radius;
                     if (dist < minDist) {
-                        if (u.capturedLetterId !== null && u.powerUpTimer <= 0) {
+                        if (u.stunTimer > 0) {
+                            destroyUFO(u, '#fdba74');
+                            continue;
+                        }
+                        const hadShield = u.powerUpTimer > 0;
+                        if (u.capturedLetterId !== null) {
                             releaseCapturedLetter(u, 1.0, false);
+                        }
+                        if (hadShield) {
+                            u.powerUpTimer = 0;
+                            spawnRipple(u.x, u.y, u.radius * 3.1, '#fca5a5');
+                            spawnRipple(u.x, u.y, u.radius * 2.1, '#ffffff');
+                            spawnParticles(u.x, u.y, '#fca5a5', 22, 200);
+                            triggerScreenShake(3.8, 0.2);
+                            triggerImpactFlash('#fca5a5', 0.09);
                         }
                         u.postReleaseTimer = 0;
                         const nx = dx / dist;
@@ -3622,7 +3990,7 @@
                         u.x += nx * overlap;
                         u.y += ny * overlap;
 
-                        const shieldResist = u.powerUpTimer > 0 ? 0.65 : 1.0;
+                        const shieldResist = hadShield ? 0.65 : 1.0;
                         const kick = Math.min(340, 145 * Math.max(0.75, a.power)) * shieldResist;
                         u.vx = nx * kick + a.vx * 0.4 * shieldResist;
                         u.vy = ny * kick + a.vy * 0.4 * shieldResist;
@@ -3679,6 +4047,8 @@
                             spawnRipple(d.x, d.y, d.radius * 2.1, '#cbd5e1');
                             spawnParticles(d.x, d.y, '#cbd5e1', 18, 175);
                             spawnParticles(d.x, d.y, '#fb923c', 10, 150);
+                            triggerScreenShake(4.5, 0.22);
+                            triggerImpactFlash('#fdba74', 0.09);
                         } else {
                             // Light/slow asteroid or already hit max dislodges: bounce off the docked letter and continue on
                             const overlap = minDist - dist;
@@ -3881,6 +4251,7 @@
                             u.powerUpTimer = 7.0;
                             u.hitsTaken = 0;
                             u.stunTimer = 0;
+                            u.stunnedBy = null;
                             u.reloadTimer = 0;
                             u.ammo = u.maxAmmo;
                             u.beamReloadTimer = 0;
@@ -4079,11 +4450,27 @@
 
         // --- Drawing ---
         function drawStars() {
-            for (const s of stars) {
-                ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fill();
+            ctx.drawImage(starCanvas, 0, 0, width, height);
+        }
+
+        function drawWithWrap(x, y, margin, drawFn) {
+            const offsetsX = [0];
+            const offsetsY = [0];
+            if (x - margin < 0) offsetsX.push(width);
+            if (x + margin > width) offsetsX.push(-width);
+            if (y - margin < 0) offsetsY.push(height);
+            if (y + margin > height) offsetsY.push(-height);
+            for (const ox of offsetsX) {
+                for (const oy of offsetsY) {
+                    if (ox === 0 && oy === 0) {
+                        drawFn(0, 0);
+                    } else {
+                        ctx.save();
+                        ctx.translate(ox, oy);
+                        drawFn(ox, oy);
+                        ctx.restore();
+                    }
+                }
             }
         }
 
@@ -4389,11 +4776,15 @@
         }
 
         function drawActiveCaptureBeams() {
-            const now = performance.now() * 0.0022;
+            const now = simTime * 2.2;
             for (const u of ufos) {
                 if (u.eliminated || u.capturedLetterId === null) continue;
                 const cl = letters.find((l) => l.id === u.capturedLetterId && !l.docked && l.capturedBy === u.id);
                 if (!cl) continue;
+                const isReeling = (u.captureReelTimer || 0) > 0;
+                const reelProgress = isReeling && u.captureReelDuration > 0
+                    ? Math.max(0, Math.min(1, 1 - u.captureReelTimer / u.captureReelDuration))
+                    : 1;
 
                 const tilt = u.tilt || 0;
                 const domeDirX = Math.sin(tilt);
@@ -4407,7 +4798,7 @@
                 const len = Math.hypot(dx, dy) || 1;
                 const nx = -dy / len;
                 const ny = dx / len;
-                const spread = cl.radius * 0.95;
+                const spread = cl.radius * (isReeling ? 1.12 : 0.95);
 
                 const hex = (u.color || '#22d3ee').replace('#', '');
                 const cr = parseInt(hex.slice(0, 2), 16);
@@ -4416,8 +4807,8 @@
 
                 ctx.save();
                 const grad = ctx.createLinearGradient(x1, y1, x2, y2);
-                grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, 0.58)`);
-                grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0.22)`);
+                grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${isReeling ? 0.78 : 0.58})`);
+                grad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, ${isReeling ? 0.34 : 0.22})`);
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.moveTo(x1, y1);
@@ -4427,22 +4818,39 @@
                 ctx.fill();
 
                 // Soft glowing halo locking the letter in the tractor beam
-                ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.72)`;
+                ctx.strokeStyle = isReeling ? '#ffffff' : `rgba(${cr}, ${cg}, ${cb}, 0.72)`;
                 ctx.shadowColor = u.color;
-                ctx.shadowBlur = 10;
-                ctx.lineWidth = 2;
+                ctx.shadowBlur = isReeling ? 14 : 10;
+                ctx.lineWidth = isReeling ? 2.4 : 2;
                 ctx.beginPath();
-                ctx.arc(x2, y2, cl.radius * 1.18, 0, Math.PI * 2);
+                ctx.arc(x2, y2, cl.radius * (isReeling ? (1.42 - 0.24 * reelProgress) : 1.18), 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Animated rings pulling inward toward the dome
+                // Spinning dashed capture reticle while reeling the letter in
+                if (isReeling) {
+                    ctx.save();
+                    ctx.translate(x2, y2);
+                    ctx.rotate(simTime * 5.2);
+                    ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.95)`;
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 5]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, cl.radius * (1.68 - 0.36 * reelProgress), 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Animated rings pulling inward toward the dome (more & faster while reeling)
                 ctx.shadowBlur = 0;
-                for (let k = 0; k < 3; k++) {
-                    const t = (now + k / 3) % 1;
+                const ringCount = isReeling ? 5 : 3;
+                const ringSpeed = isReeling ? 1.8 : 1.0;
+                for (let k = 0; k < ringCount; k++) {
+                    const t = (now * ringSpeed + k / ringCount) % 1;
                     const rx = x2 + (x1 - x2) * t;
                     const ry = y2 + (y1 - y2) * t;
                     const rW = spread * (1 - t * 0.72);
-                    ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${0.82 * (1 - t * 0.45)})`;
+                    ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(isReeling ? 0.95 : 0.82) * (1 - t * 0.45)})`;
+                    ctx.lineWidth = isReeling ? 2.2 : 1.8;
                     ctx.beginPath();
                     ctx.moveTo(rx + nx * rW, ry + ny * rW);
                     ctx.lineTo(rx - nx * rW, ry - ny * rW);
@@ -4487,16 +4895,16 @@
         }
 
         function drawLetters() {
+            const bHueGlobal = (simTime * 140) % 360;
             for (const l of letters) {
-                ctx.save();
                 if (l.docked) {
+                    ctx.save();
                     // Docked letter style: colored by the player who docked it (with player-colored aura, dashed outer ring & +3 badge if bonus)
                     const pStyle = getPlayerStyle(l.lastHitBy);
                     const drawR = l.dockIndex >= 0 && docks[l.dockIndex] ? docks[l.dockIndex].radius : l.radius;
                     const grad = ctx.createRadialGradient(l.x, l.y, drawR * 0.08, l.x, l.y, drawR);
                     if (l.isBonus) {
-                        const t = performance.now() * 0.004;
-                        const bonusPulse = 0.5 + 0.5 * Math.sin(t);
+                        const bonusPulse = 0.5 + 0.5 * Math.sin(simTime * 4.0);
                         const aura = ctx.createRadialGradient(l.x, l.y, drawR * 0.4, l.x, l.y, drawR * 1.9);
                         aura.addColorStop(0, `rgba(${pStyle.rgb}, ${0.28 + 0.14 * bonusPulse})`);
                         aura.addColorStop(1, `rgba(${pStyle.rgb}, 0)`);
@@ -4561,15 +4969,18 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText('+3', l.x, badgeY + 0.5);
                     }
+                    ctx.restore();
                 } else {
-                    // High-visibility shimmering rainbow aura, rotating ring, sparkles & badge (distinct from all player colors)
-                    const bHue = (performance.now() * 0.14) % 360;
-                    const bColor = `hsl(${bHue}, 95%, 68%)`;
-                    const bColor2 = `hsl(${(bHue + 120) % 360}, 95%, 68%)`;
-                    if (l.isBonus) {
-                        const now = performance.now() * 0.001;
-                        const bonusPulse = 0.5 + 0.5 * Math.sin(now * 5.2);
-                        const expandPhase = (now * 0.95) % 1;
+                    const renderFloating = () => {
+                        ctx.save();
+                        // High-visibility shimmering rainbow aura, rotating ring, sparkles & badge (distinct from all player colors)
+                        const bHue = bHueGlobal;
+                        const bColor = `hsl(${bHue}, 95%, 68%)`;
+                        const bColor2 = `hsl(${(bHue + 120) % 360}, 95%, 68%)`;
+                        if (l.isBonus) {
+                            const now = simTime;
+                            const bonusPulse = 0.5 + 0.5 * Math.sin(now * 5.2);
+                            const expandPhase = (now * 0.95) % 1;
                         ctx.save();
 
                         // Large prismatic radial aura
@@ -4668,7 +5079,7 @@
                         const rTopY = l.radius * 0.82;
                         const rH = l.radius * 0.56;
                         const rW = l.radius * 0.34;
-                        const flicker = 0.82 + Math.sin(performance.now() * 0.045 + l.id) * 0.15 + Math.random() * 0.2;
+                        const flicker = 0.88 + Math.sin(simTime * 42 + l.id * 2.1) * 0.12 + Math.sin(simTime * 67 + l.id) * 0.08;
                         const flameLen = l.radius * 1.15 * flicker;
                         const flameW = rW * 0.82;
 
@@ -4775,23 +5186,21 @@
                     for (let s = 0; s < totalSegs; s++) {
                         const isActive = s < activeSegs;
                         ctx.fillStyle = isActive ? barColor : 'rgba(148, 163, 184, 0.25)';
-                        if (isActive) {
-                            ctx.shadowColor = barColor;
-                            ctx.shadowBlur = 5;
-                        } else {
-                            ctx.shadowBlur = 0;
-                        }
+                        ctx.shadowBlur = 0;
                         ctx.fillRect(startX + s * (segSize + segGap), barY, segSize, segSize);
                     }
                     ctx.restore();
+                    ctx.restore();
+                    };
+                    drawWithWrap(l.x, l.y, l.radius * 2.0, renderFloating);
                 }
-                ctx.restore();
             }
         }
 
         function drawUFOs() {
             for (const u of ufos) {
                 if (u.eliminated) continue;
+                const renderUFO = () => {
                 const isStunned = u.stunTimer > 0;
                 const isPowered = u.powerUpTimer > 0;
                 const shakeX = 0;
@@ -4851,7 +5260,7 @@
                 // Bottom-mounted thruster flame (fires down along local +y, opposite travel direction)
                 if (!isStunned && speed > 15) {
                     const thrust = Math.min(1.6, speed / 220);
-                    const flicker = 0.8 + Math.sin(u.wobble * 9) * 0.12 + Math.random() * 0.18;
+                    const flicker = 0.86 + Math.sin(u.wobble * 9) * 0.11 + Math.sin(simTime * 53 + u.radius) * 0.07;
                     const flameLen = u.radius * (0.38 + thrust * 0.82) * flicker;
                     const flameW = u.radius * (0.24 + Math.min(0.14, thrust * 0.08));
 
@@ -4960,15 +5369,19 @@
                         ctx.fill();
                     }
 
-                    // Brief electric crackle arc across the hull
-                    if (Math.random() < 0.55) {
-                        const zAngle = Math.random() * Math.PI * 2;
+                    // Brief electric crackle arc across the hull (deterministic on simTime so pause freezes cleanly)
+                    const zapPhase = Math.floor(simTime * 22 + u.radius);
+                    if (Math.sin(zapPhase * 12.9898) > -0.1) {
+                        const h1 = Math.sin(zapPhase * 78.233) * 0.5 + 0.5;
+                        const h2 = Math.sin(zapPhase * 45.164) * 0.5 + 0.5;
+                        const h3 = Math.sin(zapPhase * 93.989) * 0.5 + 0.5;
+                        const zAngle = h1 * Math.PI * 2;
                         const zx1 = cx + Math.cos(zAngle) * u.radius * 0.45;
                         const zy1 = cy + Math.sin(zAngle) * u.radius * 0.35;
                         const zx2 = cx + Math.cos(zAngle + 1.2) * u.radius * 1.05;
                         const zy2 = cy + Math.sin(zAngle + 1.2) * u.radius * 0.65;
-                        const zmX = (zx1 + zx2) / 2 + (Math.random() - 0.5) * 10;
-                        const zmY = (zy1 + zy2) / 2 + (Math.random() - 0.5) * 10;
+                        const zmX = (zx1 + zx2) / 2 + (h2 - 0.5) * 10;
+                        const zmY = (zy1 + zy2) / 2 + (h3 - 0.5) * 10;
                         ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
                         ctx.shadowColor = '#ffffff';
                         ctx.shadowBlur = 8;
@@ -5144,28 +5557,31 @@
                         topLabelY = nBarY - 12;
                     }
                     if (u.capturedLetterId !== null) {
-                        // Draining capture beam hold timer bar (out of 7.0s)
-                        const holdRatio = Math.max(0, Math.min(1, u.captureTimer / 7.0));
-                        const hBarW = 46;
+                        const isReeling = (u.captureReelTimer || 0) > 0;
+                        // Fill bar while capturing/reeling in; drain bar while holding (out of 7.0s)
+                        const barRatio = isReeling
+                            ? Math.max(0, Math.min(1, 1 - u.captureReelTimer / (u.captureReelDuration || 0.35)))
+                            : Math.max(0, Math.min(1, u.captureTimer / 7.0));
+                        const hBarW = isReeling ? 58 : 46;
                         const hBarH = 5;
                         const hBarX = cx - hBarW / 2;
                         const hBarY = topLabelY - hBarH;
 
                         ctx.shadowBlur = 0;
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                        ctx.strokeStyle = u.color;
+                        ctx.strokeStyle = isReeling ? '#ffffff' : u.color;
                         ctx.lineWidth = 1;
                         ctx.beginPath();
                         ctx.roundRect(hBarX, hBarY, hBarW, hBarH, 2.5);
                         ctx.fill();
                         ctx.stroke();
 
-                        if (holdRatio > 0) {
-                            ctx.fillStyle = u.color;
+                        if (barRatio > 0) {
+                            ctx.fillStyle = isReeling ? '#ffffff' : u.color;
                             ctx.shadowColor = u.color;
                             ctx.shadowBlur = 6;
                             ctx.beginPath();
-                            ctx.roundRect(hBarX, hBarY, Math.max(3, hBarW * holdRatio), hBarH, 2.5);
+                            ctx.roundRect(hBarX, hBarY, Math.max(3, hBarW * barRatio), hBarH, 2.5);
                             ctx.fill();
                             ctx.shadowBlur = 0;
                         }
@@ -5176,24 +5592,42 @@
                         ctx.font = '800 8px Orbitron, sans-serif';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'bottom';
-                        ctx.fillText('HOLD', cx, hBarY - 2);
+                        ctx.fillText(isReeling ? 'CAPTURING' : 'HOLD', cx, hBarY - 2);
                     }
                 }
 
                 ctx.restore();
+                };
+                drawWithWrap(u.x, u.y, u.radius * 1.9, renderUFO);
             }
         }
 
-        function drawEffects(dt) {
-            // Update and draw expanding ripples
+        function updateEffects(dt) {
             for (let i = ripples.length - 1; i >= 0; i--) {
                 const r = ripples[i];
                 r.life -= dt;
-                if (r.life <= 0) {
-                    ripples.splice(i, 1);
+                if (r.life <= 0) ripples.splice(i, 1);
+            }
+            const drag = Math.pow(0.25, dt);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
                     continue;
                 }
-                const progress = 1 - r.life / r.maxLife;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= drag;
+                p.vy *= drag;
+            }
+        }
+
+        function drawEffects() {
+            // Draw expanding ripples
+            for (let i = 0; i < ripples.length; i++) {
+                const r = ripples[i];
+                const progress = Math.max(0, Math.min(1, 1 - r.life / r.maxLife));
                 const radius = r.maxRadius * progress;
                 const alpha = Math.max(0, 1 - progress);
 
@@ -5207,62 +5641,60 @@
                 ctx.restore();
             }
 
-            // Update and draw spark/explosion particles
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.life -= dt;
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.vx *= Math.pow(0.25, dt);
-                p.vy *= Math.pow(0.25, dt);
-                const alpha = Math.max(0, p.life / p.maxLife);
-
+            // Draw glow-sprite particles with additive blending (zero shadowBlur overhead)
+            if (particles.length > 0) {
                 ctx.save();
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = alpha;
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 6;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
-                ctx.fill();
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+                    const drawSize = p.size * (0.4 + 0.6 * alpha) * 4.2;
+                    ctx.globalAlpha = alpha;
+                    ctx.drawImage(getGlowSprite(p.color), p.x - drawSize * 0.5, p.y - drawSize * 0.5, drawSize, drawSize);
+                }
                 ctx.restore();
             }
+        }
+
+        function stepSimulation(stepDt) {
+            simTime += stepDt;
+            // Keep simulation running in the background after a round/championship ends so in-flight missiles and actions complete
+            if (roundPhase === 'playing' && !gameOver) {
+                roundElapsedTime += stepDt;
+            } else if (!gameOver && roundPhase === 'round_ending') {
+                roundTimer -= stepDt;
+                if (roundTimer <= 0) {
+                    showRoundWinner();
+                }
+            } else if (!gameOver && roundPhase === 'tie_overtime_intro') {
+                roundTimer -= stepDt;
+                if (roundTimer <= 0) {
+                    launchTieOvertime();
+                }
+            } else if (!gameOver && roundPhase === 'winner') {
+                roundTimer -= stepDt;
+                if (roundTimer <= 0) {
+                    resetRound();
+                }
+            }
+            updateLetters(stepDt);
+            updateUFOs(stepDt);
+            updateMissiles(stepDt);
+            updateAsteroids(stepDt);
+            updatePowerUps(stepDt);
+            updateDockSway(stepDt);
+            updateEffects(stepDt);
         }
 
         // --- Main Loop ---
         let lastTime = 0;
         function animate(timestamp) {
             const rawDt = lastTime ? Math.min(0.05, Math.max(0, (timestamp - lastTime) / 1000)) : 0.016;
-            const dt = rawDt * BASE_GAME_SPEED * GAME_SPEED;
+            const scaledDt = rawDt * BASE_GAME_SPEED * GAME_SPEED;
             lastTime = timestamp;
 
-            ctx.clearRect(0, 0, width, height);
-            drawStars();
-
             if (!paused) {
-                // Keep simulation running in the background after a round/championship ends so in-flight missiles and actions complete
-                if (roundPhase === 'playing' && !gameOver) {
-                    roundElapsedTime += dt;
-                } else if (!gameOver && roundPhase === 'round_ending') {
-                    roundTimer -= dt;
-                    if (roundTimer <= 0) {
-                        showRoundWinner();
-                    }
-                } else if (!gameOver && roundPhase === 'tie_overtime_intro') {
-                    roundTimer -= dt;
-                    if (roundTimer <= 0) {
-                        launchTieOvertime();
-                    }
-                } else if (!gameOver && roundPhase === 'winner') {
-                    roundTimer -= dt;
-                    if (roundTimer <= 0) {
-                        resetRound();
-                    }
-                } else if (gameOver && champAutoRestartTimer > 0) {
+                if (gameOver && champAutoRestartTimer > 0) {
                     champAutoRestartTimer = Math.max(0, champAutoRestartTimer - rawDt);
                     const secsLeft = Math.ceil(champAutoRestartTimer);
                     if (secsLeft !== lastAutoRestartSec) {
@@ -5273,26 +5705,56 @@
                         restartGame();
                     }
                 }
-                updateLetters(dt);
-                updateUFOs(dt);
-                updateMissiles(dt);
-                updateAsteroids(dt);
-                updatePowerUps(dt);
-                updateDockSway(dt);
+                simAccumulator = Math.min(simAccumulator + scaledDt, FIXED_DT * MAX_SUBSTEPS);
+                let steps = 0;
+                while (simAccumulator >= FIXED_DT && steps < MAX_SUBSTEPS) {
+                    stepSimulation(FIXED_DT);
+                    simAccumulator -= FIXED_DT;
+                    steps++;
+                }
             }
 
-            drawDocks(paused ? 0 : dt);
-            drawWormholes(paused ? 0 : dt);
+            // Decay subtle screen shake & impact flash
+            let sx = 0;
+            let sy = 0;
+            if (shakeTimer > 0) {
+                shakeTimer = Math.max(0, shakeTimer - rawDt);
+                const mag = shakeIntensity * (shakeDuration > 0 ? shakeTimer / shakeDuration : 0);
+                sx = (Math.random() - 0.5) * 2 * mag;
+                sy = (Math.random() - 0.5) * 2 * mag;
+                if (shakeTimer === 0) shakeIntensity = 0;
+            }
+            if (impactFlashAlpha > 0) {
+                impactFlashAlpha = Math.max(0, impactFlashAlpha - rawDt * 0.45);
+            }
+
+            ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+            drawStars();
+
+            ctx.save();
+            if (sx !== 0 || sy !== 0) ctx.translate(sx, sy);
+
+            drawDocks(paused ? 0 : scaledDt);
+            drawWormholes(paused ? 0 : scaledDt);
             drawPowerUps();
             drawAsteroids();
-            drawBeams(paused ? 0 : dt);
+            drawBeams(paused ? 0 : scaledDt);
             drawActiveCaptureBeams();
             drawMissiles();
             drawLetters();
             drawUFOs();
-            drawEffects(paused ? 0 : dt);
-            updateUFOStatsHUD();
+            drawEffects();
+            ctx.restore();
 
+            if (impactFlashAlpha > 0.002) {
+                ctx.fillStyle = impactFlashColor;
+                ctx.globalAlpha = impactFlashAlpha;
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalAlpha = 1;
+            }
+
+            updateUFOStatsHUD();
             requestAnimationFrame(animate);
         }
 
